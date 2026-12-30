@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0f1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Iron Ballot</title>
+<meta name="description" content="A hidden-role game of loyalty and betrayal for 4 to 16 players.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="bg"><div class="glow g1"></div><div class="glow g2"></div><div class="grain"></div></div>
+<main id="app"></main>
+<button id="chatFab" class="chat-fab hidden" data-act="chat-open" aria-label="Open chat">
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
+  <span id="chatBadge" class="badge-n hidden">0</span>
+</button>
+<div id="reactBar" class="react-bar hidden"></div>
+<div id="chatSheet" class="sheet" aria-hidden="true">
+  <div class="sheet-scrim" data-act="chat-close"></div>
+  <div class="sheet-panel">
+    <div class="sheet-grab"></div>
+    <div class="sheet-head"><b>Table talk</b><button class="x" data-act="chat-close" aria-label="Close">&#10005;</button></div>
+    <ul id="chatList" class="chat-list"></ul>
+    <div id="emojiRow" class="emoji-row"></div>
+    <form id="chatForm" class="chat-form" autocomplete="off">
+      <input id="chatInput" class="input" maxlength="240" placeholder="Say something…" enterkeyhint="send">
+      <button class="btn sm" type="submit" aria-label="Send">Send</button>
+    </form>
+  </div>
+</div>
+<div id="floaters"></div>
+<div id="overlay" class="overlay" aria-live="polite"></div>
+<div id="toasts"></div>
+<div id="conn" class="conn hidden">Reconnecting…</div>
+<script src="vendor/mqtt.min.js"></script>
+<script src="game.js"></script>
+<script src="net.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
