@@ -284,8 +284,17 @@ function openChat(v) {
 function syncChrome() {
   const inRoom = !!S;
   $('#chatFab').classList.toggle('hidden', !inRoom);
-  $('#reactBar').classList.toggle('hidden', !inRoom || chat.open || isMuted());
+  const canReact = inRoom && !chat.open && !isMuted();
+  $('#reactFab').classList.toggle('hidden', !canReact);
+  if (!canReact) openReacts(false);
   if (!inRoom && chat.open) openChat(false);
+}
+let reactTimer = null;
+function openReacts(v) { // tucked away by default so it never covers the game
+  clearTimeout(reactTimer);
+  $('#reactBar').classList.toggle('hidden', !v);
+  $('#reactFab').setAttribute('aria-expanded', String(v));
+  if (v) reactTimer = setTimeout(() => openReacts(false), 4000);
 }
 function floatEmoji(emoji, name) {
   const f = document.createElement('div'); f.className = 'floater';
@@ -315,7 +324,8 @@ function toast(msg, err) {
   const t = document.createElement('div');
   t.className = 'toast' + (err ? ' err' : '');
   t.textContent = msg;
-  $('#toasts').appendChild(t);
+  const box = $('#toasts'); while (box.children.length > 1) box.firstChild.remove(); // never pile up over the game
+  box.appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 2800);
 }
 
@@ -483,12 +493,12 @@ function actionHTML(g) {
         yours = true;
         const eligible = g.eligible || [];
         const dis = {}; const lab = {};
-        g.players.filter((p) => p.alive && p.id !== me && !eligible.includes(p.id)).forEach((p) => { dis[p.id] = true; lab[p.id] = 'term-limited'; });
+        g.players.filter((p) => p.alive && p.id !== me && !eligible.includes(p.id)).forEach((p) => { dis[p.id] = true; lab[p.id] = 'just served'; });
         body = `<span class="eyebrow">You are the President</span><h2>Nominate a Chancellor</h2>
           <p>Choose a player to govern with you. Everyone will vote on your team.</p>
           ${choiceGrid(eligible, dis, lab)}
           <div class="mini-actions"><button class="btn" data-act="nominate" ${ui.sel ? '' : 'disabled'}>Nominate</button></div>
-          ${hint('The last elected President and Chancellor cannot be nominated (term limits). Pick someone others will trust, or someone you want to test.')}`;
+          ${hint(`${(g.limited || []).length ? '“Just served” players were in the last government, so they sit this one out. ' : ''}Pick someone others will trust, or someone you want to test.`)}`;
       } else {
         body = `<span class="eyebrow">Nomination</span><h2>${pres} is choosing a Chancellor</h2>
           ${waiting('Discuss who should be nominated. Speak up!')}
@@ -596,16 +606,25 @@ function seatsHTML(g) {
   return `<div class="seats">${g.players.map((p) => {
     const role = g.roles[p.id];
     const isPres = p.id === g.presId, isChanc = p.id === g.chancId, isNom = g.phase === 'vote' && p.id === g.nomineeId;
-    const badge = isPres ? '<span class="badge p">PRESIDENT</span>' : isChanc ? '<span class="badge c">CHANCELLOR</span>' : isNom ? '<span class="badge n">NOMINEE</span>' : '';
-    const tl = g.phase === 'nominate' && (p.id === g.lastChancId || (p.id === g.lastPresId && g.players.filter((x) => x.alive).length > 5)) ? '<span class="tl">term-limited</span>' : '';
-    const v = showVotes && p.id in lv.votes ? `<span class="vote ${lv.votes[p.id] ? 'y' : 'n'}">${lv.votes[p.id] ? 'YES' : 'NO'}</span>` : g.phase === 'vote' && p.voted ? '<span class="vote y" style="background:var(--gold);color:#241a06">✓</span>' : '';
     const conn = S.members.find((m) => m.id === p.id);
-    return `<div class="seat ${isPres ? 'pres' : ''} ${isChanc ? 'chanc' : ''} ${isNom ? 'nom' : ''} ${p.alive ? '' : 'dead'}">
-      ${badge}${v}${p.id === S.you ? '<span class="me-dot">YOU</span>' : ''}
-      ${avatar(p.name)}<div class="nm">${esc(p.name)}</div>
-      <div class="rl ${role || ''}">${role ? (role === 'T' ? 'Tyrant' : role === 'U' ? 'Usurper' : g.phase === 'over' || p.id === S.you ? 'Loyalist' : '') : !p.alive ? 'executed' : conn && !conn.connected ? '<span style="color:var(--muted)">offline</span>' : ''}</div>
-      ${tl}</div>`;
+    const chips = [
+      isPres ? '<span class="chip p">President</span>' : isChanc ? '<span class="chip c">Chancellor</span>' : isNom ? '<span class="chip n">Nominee</span>' : '',
+      g.limited.includes(p.id) ? '<span class="chip t">Just served</span>' : '',
+      role ? `<span class="chip r${role}">${role === 'T' ? 'Tyrant' : role === 'U' ? 'Usurper' : 'Loyalist'}</span>` : '',
+      !p.alive ? '<span class="chip ex">Executed</span>' : conn && !conn.connected ? '<span class="chip">Offline</span>' : '',
+    ].join('');
+    const v = showVotes && p.id in lv.votes ? `<span class="vote ${lv.votes[p.id] ? 'y' : 'n'}">${lv.votes[p.id] ? 'Yes' : 'No'}</span>` : g.phase === 'vote' && p.voted ? '<span class="vote d">Voted</span>' : '';
+    return `<button class="seat ${isPres ? 'pres' : ''} ${isChanc || isNom ? 'chanc' : ''} ${p.alive ? '' : 'dead'}" data-act="seat" data-v="${p.id}">
+      ${avatar(p.name)}<span class="who"><span class="nm">${esc(p.name)}${p.id === S.you ? ' <i>you</i>' : ''}</span>${chips ? `<span class="chips">${chips}</span>` : ''}</span>${v}</button>`;
   }).join('')}</div>`;
+}
+function seatInfo(id) {
+  const g = S.game, p = g && g.players.find((x) => x.id === id); if (!p) return;
+  if (!p.alive) toast(`${p.name} was executed and can't vote or hold office.`);
+  else if (g.limited.includes(id)) toast(`${p.name} was just in government, so they can't be Chancellor this round. They can still vote.`);
+  else if (id === g.presId) toast(`${p.name} is President and picks the Chancellor.`);
+  else if (id === g.chancId) toast(`${p.name} is Chancellor and enacts one of two laws.`);
+  else if (g.phase === 'vote' && id === g.nomineeId) toast(`${p.name} is nominated for Chancellor. Vote Yes or No.`);
 }
 
 function gameHTML() {
@@ -665,7 +684,7 @@ function rulesHTML() {
   </ul>
   <h4>Each round</h4>
   <ul>
-    <li><b>1. Nominate.</b> The President nominates a Chancellor. The last elected President and Chancellor are term-limited and can't be nominated (with 5 or fewer players alive, only the last Chancellor is).</li>
+    <li><b>1. Nominate.</b> The President nominates a Chancellor. Whoever was just in government can't be nominated: with more than 7 players alive that's the last elected President and Chancellor, otherwise only the last Chancellor.</li>
     <li><b>2. Vote.</b> Everyone alive votes Yes or No. More than half Yes = elected. Otherwise the presidency moves to the next player and the <b>Election Tracker</b> goes up. After 3 failed elections in a row, the top law is enacted automatically (no power, term limits reset).</li>
     <li><b>3. Legislate.</b> The President secretly draws 3 laws and discards 1. The Chancellor gets the other 2 and enacts 1. Nobody else sees the cards, so anyone can lie about them.</li>
     <li><b>4. Power.</b> Some Usurper laws give the President a one-time power (shown on the red board). Then the presidency moves to the next player.</li>
@@ -712,6 +731,7 @@ document.addEventListener('click', (e) => {
       break;
     }
     case 'rules': showRules(); break;
+    case 'seat': seatInfo(v); break;
     case 'role': showRole(false); break;
     case 'flip': {
       const card = el.classList.contains('rolecard') ? el : el.closest('.rolecard');
@@ -722,7 +742,8 @@ document.addEventListener('click', (e) => {
     case 'ov-close': closeOverlay(); break;
     case 'chat-open': openChat(true); break;
     case 'chat-close': openChat(false); break;
-    case 'react': send({ t: 'react', emoji: v }); vibrate(12); break;
+    case 'react-toggle': openReacts($('#reactBar').classList.contains('hidden')); break;
+    case 'react': send({ t: 'react', emoji: v }); vibrate(12); openReacts(true); break;
     case 'emoji': { const inp = $('#chatInput'); if (!inp.disabled) { inp.value = (inp.value + v).slice(0, 240); } break; }
     case 'forceVotes': if (confirm('Count every offline player who has not voted as voting No?')) send({ t: 'forceVotes' }); break;
     case 'start': el.disabled = true; send({ t: 'start' }); setTimeout(() => { el.disabled = false; }, 1500); break;

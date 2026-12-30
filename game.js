@@ -15,6 +15,9 @@ const ROLE_TABLE = {
 };
 const MIN_PLAYERS = 4;
 const MAX_PLAYERS = 16;
+// With more living players than this, the last President AND Chancellor are term-limited;
+// otherwise only the last Chancellor is.
+const BOTH_LIMITED_ABOVE = 7;
 const LOYALIST_LAWS_TO_WIN = 5;
 const USURPER_LAWS_TO_WIN = 6;
 const DECK = { L: 6, U: 11 };
@@ -99,7 +102,7 @@ class Game {
     }
   }
   eligibleChancellors() {
-    const small = this.alive.length <= 5;
+    const small = this.alive.length <= BOTH_LIMITED_ABOVE;
     const others = this.alive.filter((p) => p.id !== this.pres.id);
     const ok = others
       .filter((p) => p.id !== this.lastChancId)
@@ -337,7 +340,9 @@ class Game {
       log: this.log.slice(-60),
       myVote: pid in this.votes && this.phase === 'vote' ? this.votes[pid] : null,
     };
-    if (isPres && this.phase === 'nominate') v.eligible = this.eligibleChancellors();
+    const eligible = this.phase === 'nominate' ? this.eligibleChancellors() : null;
+    v.limited = eligible ? this.alive.filter((p) => p.id !== this.pres.id && !eligible.includes(p.id)).map((p) => p.id) : [];
+    if (isPres && eligible) v.eligible = eligible;
     if (isPres && this.phase === 'pres_discard') v.hand = this.hand;
     if (isChanc && (this.phase === 'chanc_enact' || this.phase === 'veto')) v.hand = this.hand;
     if (isPres && this.phase === 'veto') v.hand = this.hand;

@@ -74,6 +74,20 @@ const tests = {
     let bots = await room(5, u); await start(bots); await step(bots); await until(() => bots.every((b) => pub(b) === pub(bots[0])), 'sync'); await sleep(200); const before = pub(bots[0]); bots.forEach((b) => b.net.stop()); await sleep(300);
     bots = bots.map((b, i) => b.reopen(i % 2 ? null : b.saved)); await until(() => bots.every((b) => b.g), 'all back'); assert.equal(pub(bots[0]), before); await play(bots); stop(bots);
   },
+  async 'two phones briefly leading at once: no vote is lost'(u) {
+    const bots = await room(6, u); await start(bots); const pres = bots.find((b) => b.id === b.g.presId); pres.send({ t: 'nominate', id: pres.g.eligible[0] }); await until(() => bots.every((b) => b.g.phase === 'vote'), 'vote');
+    const rival = bots.find((b) => !b.leading), lead = bots.find((b) => b.leading), r = rival.net.debug();
+    const stale = JSON.parse(JSON.stringify(r.snap)); // the rival misses these votes...
+    bots.filter((b) => b !== rival).slice(0, 3).forEach((b) => b.send({ t: 'vote', yes: true })); await until(() => bots.every((b) => b.g.players.filter((p) => p.voted).length === 3), 'three votes');
+    r.snap = { ...stale, epoch: stale.epoch + 1, leader: rival.net.cid, rev: 1 }; r.leading = true; // ...and wins the lead
+    await until(() => !lead.leading && bots.every((b) => b.g.players.filter((p) => p.voted).length === 3), 'votes restored'); await sleep(300); bots.forEach((b) => assert.deepEqual(b.errors, [])); stop(bots);
+  },
+  async 'two phones briefly leading at once: nobody is dropped from the lobby'(u) {
+    const bots = await room(4, u); const rival = bots.find((b) => !b.leading), r = rival.net.debug(), stale = JSON.parse(JSON.stringify(r.snap));
+    const n = new Bot('Newbie', u); n.send({ t: 'join', name: 'Newbie', code: bots[0].sess.code }); await until(() => [...bots, n].every((b) => b.state && b.state.members.length === 5), 'joined');
+    r.snap = { ...stale, epoch: stale.epoch + 1, leader: rival.net.cid, rev: 1 }; r.leading = true;
+    await until(() => !bots.some((b) => b !== rival && b.leading) && [...bots, n].every((b) => b.state.members.length === 5), 'still in'); assert(!n.events.includes('kicked')); stop([...bots, n]);
+  },
   async 'friend can join while the only phone in the room is asleep'(u) {
     const h = new Bot('Host', u); h.send({ t: 'create', name: 'Host' }); await until(() => h.sess, 'create'); await sleep(200); h.net.stop();
     const f = new Bot('Friend', u); f.send({ t: 'join', name: 'Friend', code: h.sess.code }); await until(() => f.state, 'join'); assert.equal(f.state.members.length, 2);
@@ -116,6 +130,9 @@ const tests = {
 };
 (async () => {
   const relays = [await broker(0), await broker(0)], u = relays.map((r) => r.url); let bad = 0;
-  await Promise.all(Object.entries(tests).map(async ([name, fn]) => { try { await fn(u); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name, '\n', e.stack.split('\n').slice(0, 5).join('\n')); } }));
-  console.log(bad ? bad + ' FAILED' : `\nAll ${Object.keys(tests).length} multiplayer tests passed`); process.exit(bad ? 1 : 0);
+  const only = process.argv[2], times = Number(process.argv[3]) || 1; const list = Object.entries(tests).filter(([n]) => !only || n.includes(only)).flatMap((x) => Array(times).fill(x));
+  // four rooms at a time, so slow test machines don't look like dropped phones
+  const total = list.length;
+  await Promise.all([0, 1, 2, 3].map(async () => { for (let x; (x = list.shift());) { const [name, fn] = x; try { await fn(u); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name, '\n', e.stack.split('\n').slice(0, 5).join('\n')); } } }));
+  console.log(bad ? bad + ' FAILED' : `\nAll ${total} multiplayer tests passed`); process.exit(bad ? 1 : 0);
 })();

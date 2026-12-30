@@ -41,8 +41,8 @@
     /* ---------- transport ---------- */
     async function openRoom(code, token) {
       closeRoom();
-      const r = { code, token, links: [], snap: null, leading: false, lastHb: Date.now(), bye: false, pending: new Map(), seen: new Set(), recvQ: Promise.resolve(), sendQ: Promise.resolve(),
-        opened: Date.now(), onlineSince: 0, offlineSince: Date.now(), lastSeen: {}, mem: {}, joinedOnce: false, replaced: false, lastPing: 0, sentHb: 0, chatN: null, heard: false };
+      const r = { code, token, links: [], snap: null, leading: false, lastHb: Date.now(), bye: false, pending: new Map(), confirmed: new Map(), seen: new Set(), recvQ: Promise.resolve(), sendQ: Promise.resolve(),
+        opened: Date.now(), onlineSince: 0, offlineSince: Date.now(), lastSeen: {}, mem: {}, joinedOnce: false, claim: 0, replaced: false, lastPing: 0, sentHb: 0, chatN: null, heard: false };
       R = r;
       const bits = new Uint8Array(await C.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('iron-ballot-v1'), iterations: 60000 },
         await C.subtle.importKey('raw', enc.encode(code), 'PBKDF2', false, ['deriveBits']), 512));
@@ -112,8 +112,11 @@
             const c = m.epoch - r.snap.epoch || (m.leader < r.snap.leader ? -1 : m.leader > r.snap.leader ? 1 : 0);
             if (c < 0) { if (r.leading) beat(r); return; }
             if (c === 0 && r.leading) return;
-            if (m.bye) { if (c === 0) { r.bye = true; r.lastHb = Date.now(); } return; }
-            r.bye = false; r.lastHb = Date.now();
+            if (m.bye) { // take over at once, but only from the leaver's final snapshot (it may still be on its way)
+              if (c === 0) { r.bye = m.rev <= r.snap.rev; r.byeRev = m.rev; r.lastHb = Date.now(); }
+              return;
+            }
+            r.bye = false; r.byeRev = null; r.lastHb = Date.now();
             if (c > 0 || m.rev > r.snap.rev) publish(r, 'm', { k: 'need' });
           } else if (!m.bye) { r.lastHb = Date.now(); publish(r, 'm', { k: 'need' }); }
           return;
@@ -121,7 +124,7 @@
         case 'need': if (r.leading) publishSnap(r); return;
         case 'ping': if (r.leading) touch(r, m.id, m.from); return;
         case 'act': if (r.leading) lead(r, m.from, m.mid, m.msg); return;
-        case 'ack': if (m.to === cid) acked(r, m.mid, m.err); return;
+        case 'ack': if (m.to === cid) { acked(r, m.mid, m.err, m.at); replay(r); } return;
         case 'react': return emit({ t: 'react', id: m.id, name: m.name, emoji: m.emoji });
       }
     }
@@ -129,9 +132,22 @@
       r.heard = true;
       if (!s || Date.now() - s.at > T.maxAge) return;
       if (r.snap && cmp(s, r.snap) <= 0) { if (r.leading && !sameTerm(s, r.snap)) publishSnap(r); return; }
-      if (!r.snap || !sameTerm(s, r.snap)) { r.leading = false; r.bye = false; if (r.snap) r.lastHb = Date.now(); }
+      if (!r.snap || !sameTerm(s, r.snap)) { r.leading = false; r.bye = false; r.byeRev = null; if (r.snap) r.lastHb = Date.now(); }
       r.snap = s;
+      if (r.byeRev != null && s.rev >= r.byeRev) r.bye = true;
       show(r);
+      if (R === r) replay(r);
+    }
+    // If two phones briefly led at once, actions confirmed by the one that stepped down are missing here: send them again.
+    function replay(r) {
+      if (!r.snap) return;
+      for (const [mid, c] of r.confirmed) {
+        if (Date.now() - c.at > 20000) { r.confirmed.delete(mid); continue; }
+        if (r.snap.done.includes(mid) || sameTerm(c, r.snap) || cmp(r.snap, c) < 0) continue;
+        r.confirmed.delete(mid);
+        r.pending.set(mid, { msg: c.msg, first: Date.now(), last: Date.now(), quiet: true });
+        if (r.leading) lead(r, cid, mid, c.msg); else publish(r, 'm', { k: 'act', mid, msg: c.msg });
+      }
     }
     const memberOf = (r) => r.snap && r.snap.members.find((x) => x.token === r.token);
 
@@ -139,18 +155,27 @@
     function show(r) {
       const s = r.snap, me = memberOf(r);
       if (!me) {
+        if (r.joinedOnce && !s.gone.includes(r.myId)) { // not removed on purpose: our join was lost in a leader overlap
+          if (![...r.pending.values()].some((p) => p.msg.t === 'join')) act(r, { t: 'join', name: r.myName, token: r.token });
+          return;
+        }
         if (r.joinedOnce) { resign(r); closeRoom(); store.set(null); emit({ t: r.leaving ? 'left' : 'kicked' }); }
         else if (r.resuming) { closeRoom(); store.set(null); emit({ t: 'resume_failed' }); }
         return;
       }
       if (me.cid !== cid) {
-        if (r.joinedOnce) { // the same seat was opened in another tab or phone
+        const theirs = me.claim || 0;
+        // Only a newer claim means the seat was really opened elsewhere; an older one is just a stale copy.
+        if (r.joinedOnce && theirs > r.claim) {
           if (r.leading) resign(r);
           r.replaced = true; closeRoom(); emit({ t: 'replaced' }); return;
         }
-        if (!r.claimed) { r.claimed = true; act(r, { t: 'resume', token: r.token }); }
+        if (theirs >= r.claim) r.claim = theirs + 1;
+        if (![...r.pending.values()].some((p) => p.msg.t === 'resume' && p.msg.claim === r.claim)) act(r, { t: 'resume', token: r.token, claim: r.claim });
         return;
       }
+      r.claim = me.claim || 0;
+      r.myId = me.id; r.myName = me.name;
       if (!r.joinedOnce) { r.joinedOnce = true; emit({ t: 'joined', code: r.code, token: r.token, id: me.id }); }
       store.set(s);
       if (r.chatN === null) { r.chatN = s.chatN; emit({ t: 'chat_history', list: s.chat }); }
@@ -166,11 +191,16 @@
       r.pending.set(mid, { msg, first: now, last: now });
       if (r.leading && online(r)) lead(r, cid, mid, msg); else publish(r, 'm', { k: 'act', mid, msg });
     }
-    function acked(r, mid, err) {
+    function acked(r, mid, err, at) {
       const p = r.pending.get(mid); if (!p) return;
       r.pending.delete(mid);
-      if (!err) return;
+      if (!err) {
+        if (at && !['join', 'resume', 'leave'].includes(p.msg.t)) { r.confirmed.set(mid, { ...at, msg: p.msg, at: Date.now() }); if (r.confirmed.size > 20) r.confirmed.delete(r.confirmed.keys().next().value); }
+        return;
+      }
+      if (p.quiet) return;
       if (p.msg.t === 'leave') r.leaving = false;
+      if (p.msg.t === 'join' && r.joinedOnce) { closeRoom(); store.set(null); emit({ t: 'kicked' }); return; }
       if (p.msg.t === 'join' || p.msg.t === 'resume') { closeRoom(); if (p.msg.t === 'resume') { store.set(null); emit({ t: 'resume_failed' }); } }
       emit({ t: 'error', msg: err });
     }
@@ -212,8 +242,12 @@
     }
     function lead(r, from, mid, msg) {
       const s = r.snap;
-      const reply = (err) => { if (from === cid) acked(r, mid, err); else publish(r, 'm', { k: 'ack', to: from, mid, err: err || null }); };
-      if (s.done.includes(mid)) return reply();
+      // `at` names the snapshot that contains the change, so the sender can tell if it later goes missing
+      const reply = (err, saved) => {
+        const at = saved && r.snap ? { epoch: r.snap.epoch, leader: r.snap.leader, rev: r.snap.rev } : null;
+        if (from === cid) acked(r, mid, err, at); else publish(r, 'm', { k: 'ack', to: from, mid, err: err || null, at });
+      };
+      if (s.done.includes(mid)) return reply(null, true);
       let changed;
       // work on a copy so a rejected action can never leave the room half-changed
       const draft = JSON.parse(JSON.stringify(s));
@@ -225,7 +259,7 @@
         if (draft.game) delete draft.game.rnd;
         r.snap = draft; fixHost(r); commit(r);
       }
-      reply();
+      reply(null, changed);
     }
     const deny = (m) => { throw new GameError(m); };
     function newMember(r, name, token, from) {
@@ -248,7 +282,8 @@
       }
       if (msg.t === 'resume') {
         const m = s.members.find((x) => x.token === msg.token) || deny('That seat no longer exists');
-        m.cid = from; m.on = true; delete m.offAt; r.lastSeen[m.id] = Date.now();
+        if ((msg.claim || 0) < (m.claim || 0)) return false; // an old request arriving late
+        m.claim = msg.claim || 0; m.cid = from; m.on = true; delete m.offAt; r.lastSeen[m.id] = Date.now();
         return true;
       }
       const me = s.members.find((x) => x.cid === from) || deny('Not in a game');
@@ -277,12 +312,12 @@
         }
         case 'leave':
           if (playing && p) deny('You cannot leave during a game');
-          s.members = s.members.filter((x) => x !== me); return true;
+          s.gone.push(me.id); s.members = s.members.filter((x) => x !== me); return true;
         case 'kick': {
           if (!isHost) deny('Only the host can do that');
           if (playing) deny('Cannot remove players during a game');
           if (msg.id === me.id) return false;
-          s.members = s.members.filter((x) => x.id !== msg.id); return true;
+          s.gone.push(msg.id); s.members = s.members.filter((x) => x.id !== msg.id); return true;
         }
         case 'start':
           if (!isHost) deny('Only the host can start');
@@ -342,9 +377,9 @@
         if (now - p.first > T.giveUp) {
           r.pending.delete(mid);
           if (p.msg.t === 'join') { closeRoom(); emit({ t: 'error', msg: 'Could not reach that game. Check the code and try again.' }); return; }
-          if (p.msg.t === 'resume') { r.claimed = false; show(r); continue; }
+          if (p.msg.t === 'resume') { show(r); continue; }
           if (p.msg.t === 'leave') r.leaving = false;
-          if (p.msg.t !== 'react') emit({ t: 'error', msg: 'No connection. Please try that again.' });
+          if (p.msg.t !== 'react' && !p.quiet) emit({ t: 'error', msg: 'No connection. Please try that again.' });
         } else if (p.msg.t !== 'react' && now - p.last > T.resend) {
           p.last = now;
           if (r.leading && online(r)) lead(r, cid, mid, p.msg); else publish(r, 'm', { k: 'act', mid, msg: p.msg });
@@ -373,7 +408,7 @@
         if (r.snap || r.heard) { closeRoom(); continue; }
         const m = newMember(r, name, r.token, cid);
         r.leading = true; r.creating = false;
-        r.snap = { epoch: 1, leader: cid, rev: 0, at: Date.now(), hostId: m.id, ownerId: m.id, members: [m], game: null, chat: [], chatN: 0, done: [] };
+        r.snap = { epoch: 1, leader: cid, rev: 0, at: Date.now(), hostId: m.id, ownerId: m.id, members: [m], game: null, chat: [], chatN: 0, done: [], gone: [] };
         commit(r); beat(r); return;
       }
       emit({ t: 'error', msg: 'Could not create a game, try again' });

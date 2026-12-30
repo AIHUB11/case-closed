@@ -22,7 +22,8 @@ for (let n = 4; n <= 16; n++) {
           const el = g.eligibleChancellors();
           assert(el.length > 0);
           if (g.alive.length > 2) assert(!el.includes(g.lastChancId));
-          if (g.alive.length > 5) assert(!el.includes(g.lastPresId));
+          if (g.alive.length > 7) assert(!el.includes(g.lastPresId));
+          else if (g.lastPresId && g.lastPresId !== pid && g.byId(g.lastPresId).alive) assert(el.includes(g.lastPresId));
           g.nominate(pid, pick(el)); break;
         }
         case 'vote': g.alive.forEach((p) => g.vote(p.id, Math.random() < 0.6)); break;
