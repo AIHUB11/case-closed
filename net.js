@@ -20,6 +20,7 @@
     return s;
   };
   const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  const cleanOpts = (o) => ({ govVotes: !o || o.govVotes !== false, showVotes: !o || o.showVotes !== false });
   const enc = new TextEncoder(), dec = new TextDecoder();
 
   // Snapshots are ordered by epoch (leadership term), then leader id (tie-break), then revision.
@@ -181,7 +182,7 @@
       if (r.chatN === null) { r.chatN = s.chatN; emit({ t: 'chat_history', list: s.chat }); }
       else { const fresh = s.chat.filter((c) => c.n > r.chatN); r.chatN = s.chatN; fresh.forEach((c) => emit({ t: 'chat', msg: c })); }
       const g = reviveGame(s.game);
-      emit({ t: 'state', code: r.code, you: me.id, hostId: s.hostId, min: MIN_PLAYERS, max: MAX_PLAYERS,
+      emit({ t: 'state', code: r.code, you: me.id, hostId: s.hostId, opts: cleanOpts(s.opts), min: MIN_PLAYERS, max: MAX_PLAYERS,
         members: s.members.map((x) => ({ id: x.id, name: x.name, connected: x.on })), game: g ? JSON.parse(JSON.stringify(g.viewFor(me.id))) : null });
     }
 
@@ -323,14 +324,15 @@
           if (!isHost) deny('Only the host can start');
           if (playing) return false;
           if (s.members.length < MIN_PLAYERS) deny(`Need ${MIN_PLAYERS}-${MAX_PLAYERS} players`);
-          s.game = new Game(s.members.map((x) => ({ id: x.id, name: x.name }))); return true;
+          s.game = new Game(s.members.map((x) => ({ id: x.id, name: x.name })), Math.random, cleanOpts(s.opts)); return true;
+        case 'options': if (!isHost) deny('Only the host can do that'); if (playing) deny('Options are locked during a game'); s.opts = cleanOpts({ ...s.opts, ...msg.opts }); return true;
         case 'lobby': if (!isHost) deny('Only the host can do that'); if (playing) return false; s.game = null; return true;
         case 'end': if (!isHost || !playing) return false; g.end(null, `${me.name} (host) ended the game.`); return true;
         case 'forceVotes': {
           if (!isHost || !playing || g.phase !== 'vote') return false;
-          const missing = g.alive.filter((x) => !(x.id in g.votes) && !(s.members.find((m) => m.id === x.id) || {}).on);
+          const missing = g.voters.filter((x) => !(x.id in g.votes) && !(s.members.find((m) => m.id === x.id) || {}).on);
           if (!missing.length) deny('Nobody offline is missing a vote');
-          g.addLog(`Host counted ${missing.map((x) => x.name).join(', ')} (offline) as voting No.`);
+          g.addLog(cleanOpts(g.opts).showVotes ? `Host counted ${missing.map((x) => x.name).join(', ')} (offline) as voting No.` : `Host counted ${missing.length} offline vote${missing.length > 1 ? 's' : ''} as No.`);
           missing.forEach((x) => g.vote(x.id, false)); return true;
         }
       }
@@ -394,7 +396,7 @@
     const timer = setInterval(tick, T.tick);
 
     /* ---------- public API ---------- */
-    async function create(name) {
+    async function create(name, options) {
       name = clean(name, 16); if (!name) return emit({ t: 'error', msg: 'Enter your name' });
       for (let attempt = 0; attempt < 5; attempt++) {
         const r = await openRoom(randomCode(), hex(16)); if (!r) return;
@@ -408,7 +410,7 @@
         if (r.snap || r.heard) { closeRoom(); continue; }
         const m = newMember(r, name, r.token, cid);
         r.leading = true; r.creating = false;
-        r.snap = { epoch: 1, leader: cid, rev: 0, at: Date.now(), hostId: m.id, ownerId: m.id, members: [m], game: null, chat: [], chatN: 0, done: [], gone: [] };
+        r.snap = { epoch: 1, leader: cid, rev: 0, at: Date.now(), hostId: m.id, ownerId: m.id, members: [m], opts: cleanOpts(options), game: null, chat: [], chatN: 0, done: [], gone: [] };
         commit(r); beat(r); return;
       }
       emit({ t: 'error', msg: 'Could not create a game, try again' });
@@ -428,7 +430,7 @@
     return {
       cid,
       send(msg) {
-        if (msg.t === 'create') return create(msg.name);
+        if (msg.t === 'create') return create(msg.name, msg.opts);
         if (msg.t === 'join') return join(msg.name, msg.code);
         if (msg.t === 'resume') return resume(msg);
         if (!R || !R.snap) return emit({ t: 'error', msg: 'Still connecting…' });

@@ -43,11 +43,14 @@ class GameError extends Error {}
 const fail = (m) => { throw new GameError(m); };
 
 class Game {
-  constructor(players, rnd = Math.random) {
+  constructor(players, rnd = Math.random, opts = {}) {
     // players: [{id, name}] in seating order
     const n = players.length;
     if (n < MIN_PLAYERS || n > MAX_PLAYERS) fail(`Need ${MIN_PLAYERS}-${MAX_PLAYERS} players`);
     this.rnd = rnd;
+    // House options: may the President and nominee vote, and are votes shown with names?
+    this.opts = { govVotes: opts.govVotes !== false, showVotes: opts.showVotes !== false };
+    this.voteNo = 0;
     const [libs, us] = ROLE_TABLE[n];
     const roles = shuffle(['T', ...Array(us).fill('U'), ...Array(libs).fill('L')], rnd);
     this.players = players.map((p, i) => ({ id: p.id, name: p.name, role: roles[i], alive: true, investigated: false }));
@@ -85,6 +88,13 @@ class Game {
   get pres() { return this.players[this.presIdx]; }
   byId(id) { return this.players.find((p) => p.id === id); }
   idx(id) { return this.players.findIndex((p) => p.id === id); }
+  // Who votes in the current election. If sitting out would leave nobody (2 players left), everyone votes.
+  get voters() {
+    const alive = this.alive;
+    if (!this.opts || this.opts.govVotes) return alive;
+    const rest = alive.filter((p) => p.id !== this.pres.id && p.id !== this.nomineeId);
+    return rest.length ? rest : alive;
+  }
   get alive() { return this.players.filter((p) => p.alive); }
   get vetoUnlocked() { return this.usLaws >= 5; }
   nextAliveIdx(from) {
@@ -156,17 +166,19 @@ class Game {
     this.requirePhase('vote');
     const p = this.byId(pid);
     if (!p || !p.alive) fail('You cannot vote');
+    if (!this.voters.includes(p)) fail('The President and nominee sit this vote out');
     this.votes[pid] = !!yes;
-    if (this.alive.every((a) => a.id in this.votes)) this.tallyVotes();
+    if (this.voters.every((a) => a.id in this.votes)) this.tallyVotes();
   }
 
   tallyVotes() {
-    const alive = this.alive;
-    const yes = alive.filter((a) => this.votes[a.id]).length;
-    const passed = yes > alive.length / 2;
+    const voters = this.voters;
+    const yes = voters.filter((a) => this.votes[a.id]).length;
+    const passed = yes > voters.length / 2;
     const nominee = this.byId(this.nomineeId);
-    this.lastVote = { votes: { ...this.votes }, passed, presId: this.pres.id, nomineeId: this.nomineeId };
-    this.addLog(`Vote ${passed ? 'PASSED' : 'FAILED'} (${yes} Yes / ${alive.length - yes} No) for ${this.pres.name} & ${nominee.name}.`);
+    this.voteNo = (this.voteNo || 0) + 1;
+    this.lastVote = { n: this.voteNo, yes, no: voters.length - yes, votes: { ...this.votes }, passed, presId: this.pres.id, nomineeId: this.nomineeId };
+    this.addLog(`Vote ${passed ? 'PASSED' : 'FAILED'} (${yes} Yes / ${voters.length - yes} No) for ${this.pres.name} & ${nominee.name}.`);
     if (passed) {
       if (this.usLaws >= 3 && nominee.role === 'T') {
         return this.end('U', `${nominee.name} was the Tyrant and was elected Chancellor! The Usurpers win.`);
@@ -316,6 +328,7 @@ class Game {
 
   viewFor(pid) {
     const me = this.byId(pid);
+    const showVotes = !this.opts || this.opts.showVotes;
     const isPres = me && this.pres.id === pid;
     const isChanc = me && this.chancId === pid;
     const v = {
@@ -334,7 +347,9 @@ class Game {
       presId: this.pres.id, nomineeId: this.nomineeId, chancId: this.chancId,
       lastPresId: this.lastPresId, lastChancId: this.lastChancId,
       vetoUnlocked: this.vetoUnlocked, vetoDenied: this.vetoDenied,
-      lastVote: this.lastVote,
+      lastVote: this.lastVote && (showVotes ? this.lastVote : { ...this.lastVote, votes: null }),
+      opts: this.opts || { govVotes: true, showVotes: true },
+      voters: this.phase === 'vote' ? this.voters.map((p) => p.id) : [],
       power: this.power,
       winner: this.winner, winReason: this.winReason,
       log: this.log.slice(-60),

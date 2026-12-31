@@ -6,7 +6,7 @@ const stats = {};
 for (let n = 4; n <= 16; n++) {
   stats[n] = { L: 0, U: 0, steps: 0 };
   for (let k = 0; k < 1500; k++) {
-    const g = new Game(Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i })));
+    const g = new Game(Array.from({ length: n }, (_, i) => ({ id: 'p' + i, name: 'P' + i })), Math.random, { govVotes: k % 2 === 0, showVotes: k % 3 > 0 });
     const [l, u] = ROLE_TABLE[n];
     assert.equal(g.players.filter((p) => p.role === 'L').length, l);
     assert.equal(g.players.filter((p) => p.role === 'U').length, u);
@@ -26,7 +26,13 @@ for (let n = 4; n <= 16; n++) {
           else if (g.lastPresId && g.lastPresId !== pid && g.byId(g.lastPresId).alive) assert(el.includes(g.lastPresId));
           g.nominate(pid, pick(el)); break;
         }
-        case 'vote': g.alive.forEach((p) => g.vote(p.id, Math.random() < 0.6)); break;
+        case 'vote': {
+          const out = g.alive.filter((p) => !g.voters.includes(p));
+          assert.equal(out.length, g.opts.govVotes || g.alive.length <= 2 ? 0 : 2);
+          out.forEach((p) => { assert([g.pres.id, g.nomineeId].includes(p.id)); assert.throws(() => g.vote(p.id, true), /sit/); });
+          g.voters.forEach((p) => g.vote(p.id, Math.random() < 0.6));
+          assert.equal(!!g.viewFor('p0').lastVote.votes, g.opts.showVotes); break;
+        }
         case 'pres_discard': assert.equal(g.hand.length, 3); g.presDiscard(pid, Math.floor(Math.random() * 3)); break;
         case 'chanc_enact':
           assert.equal(g.hand.length, 2);

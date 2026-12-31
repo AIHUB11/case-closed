@@ -22,9 +22,9 @@ class Bot {
   reopen(saved = this.saved) { this.net.stop(); const b = new Bot(this.name, this.urls, saved); b.send({ t: 'resume', ...this.sess }); return b; }
 }
 const stop = (bots) => bots.forEach((b) => b.net.stop());
-async function room(n, urls) {
+async function room(n, urls, opts) {
   const bots = Array.from({ length: n }, (_, i) => new Bot('P' + i, urls));
-  bots[0].send({ t: 'create', name: 'P0' }); await until(() => bots[0].sess, 'create');
+  bots[0].send({ t: 'create', name: 'P0', opts }); await until(() => bots[0].sess, 'create');
   for (const b of bots.slice(1)) b.send({ t: 'join', name: b.name, code: bots[0].sess.code.toLowerCase() });
   await until(() => bots.every((b) => b.state && b.state.members.length === n), 'all join'); return bots;
 }
@@ -35,7 +35,7 @@ async function step(bots, votes = () => Math.random() < 0.7) {
   await until(synced, 'phones in sync'); const g = bots[0].g, before = pub(bots[0]), looked = bots.some((b) => b.g.investigation), by = (id) => bots.find((b) => b.id === id), pres = by(g.presId);
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   if (g.phase === 'nominate') pres.send({ t: 'nominate', id: pick(pres.g.eligible) });
-  else if (g.phase === 'vote') bots.filter((b) => g.players.find((p) => p.id === b.id).alive).forEach((b) => b.send({ t: 'vote', yes: votes() }));
+  else if (g.phase === 'vote') bots.filter((b) => g.voters.includes(b.id)).forEach((b) => b.send({ t: 'vote', yes: votes() }));
   else if (g.phase === 'pres_discard') { assert.equal(pres.g.hand.length, 3); bots.filter((b) => b !== pres).forEach((b) => assert(!b.g.hand)); pres.send({ t: 'discard', i: 0 }); }
   else if (g.phase === 'chanc_enact') { const c = by(g.chancId); assert.equal(c.g.hand.length, 2); c.send(g.vetoUnlocked && !g.vetoDenied ? { t: 'veto' } : { t: 'enact', i: pick([0, 1]) }); }
   else if (g.phase === 'veto') pres.send({ t: 'vetoAnswer', accept: Math.random() < 0.5 });
@@ -62,6 +62,17 @@ const tests = {
       await step(bots);
     }
     await play(bots); stop(bots);
+  },
+  async 'room options: set on create, host-only, locked in play, secret votes stay secret'(u) {
+    const bots = await room(5, u, { govVotes: false, showVotes: false }); bots.forEach((b) => assert.deepEqual(b.state.opts, { govVotes: false, showVotes: false }));
+    bots[1].send({ t: 'options', opts: { showVotes: true } }); await until(() => bots[1].errors.length === 1, 'guest refused');
+    bots[0].send({ t: 'options', opts: { showVotes: true } }); await until(() => bots.every((b) => b.state.opts.showVotes && !b.state.opts.govVotes), 'changed');
+    bots[0].send({ t: 'options', opts: { showVotes: false } }); await until(() => bots.every((b) => !b.state.opts.showVotes), 'changed back'); await start(bots);
+    bots[0].send({ t: 'options', opts: { govVotes: true } }); await until(() => bots[0].errors.length === 1, 'locked'); bots.forEach((b) => { b.errors = []; });
+    const pres = bots.find((b) => b.id === b.g.presId); pres.send({ t: 'nominate', id: pres.g.eligible[0] }); await until(() => bots.every((b) => b.g.phase === 'vote'), 'vote');
+    assert.equal(pres.g.voters.length, 3); pres.send({ t: 'vote', yes: true }); await until(() => pres.errors.length === 1, 'president sits out'); pres.errors = [];
+    const v = bots.filter((b) => pres.g.voters.includes(b.id)); v.forEach((b, i) => b.send({ t: 'vote', yes: i < 2 })); await until(() => bots.every((b) => b.g.lastVote), 'result');
+    bots.forEach((b) => { const l = b.g.lastVote; assert.deepEqual([l.votes, l.yes, l.no, l.passed], [null, 2, 1, true]); }); await play(bots); stop(bots);
   },
   async 'screen lock hands over quickly and nothing is lost'(u) {
     const bots = await room(5, u); await start(bots); const l = bots.find((b) => b.leading); l.net.hide();

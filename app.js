@@ -80,7 +80,7 @@ document.getElementById('conn').addEventListener('click', () => { if (replaced) 
 
 function onMsg(m) {
   switch (m.t) {
-    case 'joined': save({ code: m.code, token: m.token }); busy = false; history.replaceState(null, '', location.pathname); break;
+    case 'joined': ui.setup = false; save({ code: m.code, token: m.token }); busy = false; history.replaceState(null, '', location.pathname); break;
     case 'state': onState(m); break;
     case 'error': busy = false; toast(m.msg, true); vibrate(60); render(); break;
     case 'replaced': replaced = true; $('#conn').textContent = 'Opened on another tab. Tap to use it here.'; $('#conn').classList.remove('hidden'); break;
@@ -122,7 +122,7 @@ const stamp = (g) => { const l = g.log[g.log.length - 1]; return l ? l.t + l.tex
 function turnKey(g) {
   const me = S.you;
   if (g.phase === 'nominate' && g.presId === me) return 'n' + stamp(g);
-  if (g.phase === 'vote' && g.myVote === null && g.players.find((p) => p.id === me)?.alive) return 'v' + g.nomineeId + stamp(g);
+  if (g.phase === 'vote' && g.myVote === null && g.voters.includes(me)) return 'v' + g.nomineeId + stamp(g);
   if (g.phase === 'pres_discard' && g.presId === me) return 'd' + stamp(g);
   if (g.phase === 'chanc_enact' && g.chancId === me) return 'e' + stamp(g);
   if (g.phase === 'veto' && g.presId === me) return 'x' + stamp(g);
@@ -185,15 +185,15 @@ function showRole(isNew) {
 }
 function showVoteReveal(g) {
   const lv = g.lastVote;
-  const ids = Object.keys(lv.votes);
-  const yes = ids.filter((i) => lv.votes[i]).length;
+  // Secret ballots: same cards, no names, Yes first so the order gives nothing away.
+  const cards = lv.votes ? Object.keys(lv.votes).map((id) => [lv.votes[id], nameOf(id)]) : [...Array(lv.yes).fill([true, '']), ...Array(lv.no).fill([false, ''])];
   queueOverlay(`
     <div class="eyebrow">The vote for ${esc(nameOf(lv.presId))} &amp; ${esc(nameOf(lv.nomineeId))}</div>
-    <div class="vr-grid">${ids.map((id, k) => `<div class="vr"><div class="in" style="animation-delay:${0.15 + k * 0.09}s">
-      <div class="fc ${lv.votes[id] ? 'y' : 'n'}"><b>${lv.votes[id] ? 'YES' : 'NO'}</b><small>${esc(nameOf(id))}</small></div>
+    <div class="vr-grid">${cards.map(([y, name], k) => `<div class="vr"><div class="in" style="animation-delay:${0.15 + k * 0.09}s">
+      <div class="fc ${y ? 'y' : 'n'}"><b>${y ? 'YES' : 'NO'}</b>${name ? `<small>${esc(name)}</small>` : ''}</div>
       <div class="fc bk"></div></div></div>`).join('')}</div>
-    <div class="verdict ${lv.passed ? 'pass' : 'fail'}" style="animation-delay:${0.3 + ids.length * 0.09}s">${lv.passed ? 'ELECTED' : 'REJECTED'}</div>
-    <p style="margin-top:14px">${yes} Yes · ${ids.length - yes} No. ${lv.passed ? `${esc(nameOf(lv.presId))} and ${esc(nameOf(lv.nomineeId))} now form the government.` : 'A majority of Yes votes was needed. The Election Tracker moves forward.'}</p>
+    <div class="verdict ${lv.passed ? 'pass' : 'fail'}" style="animation-delay:${0.3 + cards.length * 0.09}s">${lv.passed ? 'ELECTED' : 'REJECTED'}</div>
+    <p style="margin-top:14px">${lv.yes} Yes · ${lv.no} No${lv.votes ? '' : ' (secret ballot)'}. ${lv.passed ? `${esc(nameOf(lv.presId))} and ${esc(nameOf(lv.nomineeId))} now form the government.` : 'A majority of Yes votes was needed. The Election Tracker moves forward.'}</p>
     <button class="btn" data-act="ov-close">Continue</button>`, { auto: 9000, onShow: () => vibrate(40) });
 }
 function showLaw(type, chaos) {
@@ -360,7 +360,25 @@ function render() {
   renderChat(false);
 }
 
+const OPTIONS = [
+  { key: 'govVotes', title: 'Candidates can vote', on: 'Everyone votes, including the two up for election.', off: 'The President and nominee sit out their own vote.' },
+  { key: 'showVotes', title: 'Show who voted what', on: 'Names are shown next to every Yes and No.', off: 'Secret ballot: only the totals are shown.' },
+];
+const newOpts = { govVotes: true, showVotes: true };
+const optsText = (o) => OPTIONS.map((x) => (o[x.key] ? x.on : x.off)).join(' ');
+function optionsHTML(o, editable) {
+  return `<div class="opts">${OPTIONS.map((x) => `<button class="opt" role="switch" aria-checked="${o[x.key]}" data-act="opt" data-v="${x.key}" ${editable ? '' : 'disabled'}>
+    <span><b>${esc(x.title)}</b><small>${o[x.key] ? x.on : x.off}</small></span>${editable ? '<i class="switch"></i>' : `<span class="chip">${o[x.key] ? 'On' : 'Off'}</span>`}</button>`).join('')}</div>`;
+}
+function setupHTML() {
+  return `<div class="topbar"><div class="brand">IRON BALLOT</div><button class="role-btn" data-act="rules">${I.help} Rules</button></div>
+    <div class="card"><div class="eyebrow">New game</div><h2 style="font-size:20px;margin:4px 0 2px">Room options</h2>
+      <p class="muted" style="margin:0 0 12px;font-size:13px">You can still change these in the lobby until the game starts.</p>
+      ${optionsHTML(newOpts, true)}
+      <div class="mini-actions"><button class="btn ghost" style="flex:0 0 88px;width:auto" data-act="setup-back" ${busy ? 'disabled' : ''}>Back</button><button class="btn" data-act="create" ${busy ? 'disabled' : ''}>${busy ? 'Creating…' : 'Create game'}</button></div></div>`;
+}
 function homeHTML() {
+  if (ui.setup) return setupHTML();
   const code = pendingCode || urlCode();
   return `<div class="stagger">
     <div class="hero">
@@ -375,9 +393,9 @@ function homeHTML() {
         <label class="field"><span>Room code</span><input id="code" class="input code" maxlength="4" value="${esc(code)}"></label>
         <button class="btn" data-act="join" ${busy ? 'disabled' : ''}>Join game</button>
         <div class="divider">or</div>
-        <button class="btn ghost" data-act="create" ${busy ? 'disabled' : ''}>Create a new game</button>`
+        <button class="btn ghost" data-act="setup" ${busy ? 'disabled' : ''}>Create a new game</button>`
       : `
-        <button class="btn" data-act="create" ${busy ? 'disabled' : ''}>Create a new game</button>
+        <button class="btn" data-act="setup" ${busy ? 'disabled' : ''}>Create a new game</button>
         <div class="divider">or join friends</div>
         <div class="row">
           <input id="code" class="input code" maxlength="4" placeholder="CODE" autocapitalize="characters">
@@ -430,6 +448,8 @@ function lobbyHTML() {
     </ul>
     ${n >= S.min ? setupInfo(n) : `<p class="muted" style="font-size:13px;margin:12px 0 0">Waiting for at least ${S.min} players… (${S.min - n} more)</p>`}
   </div>
+  <div class="card"><h3 style="font-size:15px;margin-bottom:10px">Room options</h3>${optionsHTML(S.opts, isHost)}
+    ${isHost ? '' : '<p class="muted" style="font-size:12px;margin:8px 0 0">Only the host can change these.</p>'}</div>
   <div class="card">
     ${isHost
       ? `<button class="btn" data-act="start" ${n < S.min ? 'disabled' : ''}>Start game</button>
@@ -507,18 +527,23 @@ function actionHTML(g) {
       break;
     }
     case 'vote': {
-      const votedCount = g.players.filter((p) => p.voted).length, aliveCount = g.players.filter((p) => p.alive).length;
-      const prog = `<div class="vote-progress">${g.players.filter((p) => p.alive).map((p) => `<div title="${esc(p.name)}">${avatar(p.name, p.voted ? 'done' : '')}</div>`).join('')}</div>
+      const votedCount = g.players.filter((p) => p.voted).length, voters = g.players.filter((p) => g.voters.includes(p.id)), aliveCount = voters.length;
+      const prog = `<div class="vote-progress">${voters.map((p) => `<div title="${esc(p.name)}">${avatar(p.name, p.voted ? 'done' : '')}</div>`).join('')}</div>
         <p class="center muted" style="font-size:12px;margin:8px 0 0">${votedCount} of ${aliveCount} have voted</p>`;
       if (dead) { body = `<span class="eyebrow">Election</span><h2>Voting on ${pres} &amp; ${nom}</h2>${prog}`; break; }
+      if (!g.voters.includes(me)) {
+        body = `<span class="eyebrow">Election</span><h2>Voting on ${pres} &amp; ${nom}</h2>
+          <p>You're up for election, so you sit this vote out.</p>${prog}${hint('In this room the President and nominee don\'t vote. More than half of the other players must say Yes.')}`;
+        break;
+      }
       yours = g.myVote === null;
       body = `<span class="eyebrow">Election</span><h2>President ${pres} &amp; Chancellor ${nom}?</h2>
-        <p>Do you want this government? Votes are revealed when everyone has voted.</p>
+        <p>Do you want this government? ${g.opts.showVotes ? 'Everyone will see how you voted once all votes are in.' : 'Secret ballot: only the totals are shown, never who voted what.'}</p>
         <div class="votes">
           <button class="ballot yes ${g.myVote === true ? 'picked' : g.myVote === false ? 'dim' : ''}" data-act="vote" data-v="1">${I.shield.replace('<svg', '<svg style="color:#2f6b45"')}YES</button>
           <button class="ballot no ${g.myVote === false ? 'picked' : g.myVote === true ? 'dim' : ''}" data-act="vote" data-v="0">${I.x.replace('width="16" height="16"', 'width="46" height="46"')}NO</button>
         </div>${prog}
-        ${hint(g.usLaws >= 3 ? `<b style="color:var(--red-2)">Careful:</b> 3+ Usurper laws are enacted. If ${nom} is secretly the Tyrant, the Usurpers win the moment this vote passes.` : 'More than half must vote Yes. If the vote fails, the next player becomes President. Three failed votes in a row enacts the top law automatically.')}
+        ${hint(g.usLaws >= 3 ? `<b style="color:var(--red-2)">Careful:</b> 3+ Usurper laws are enacted. If ${nom} is secretly the Tyrant, the Usurpers win the moment this vote passes.` : `More than half ${g.opts.govVotes ? '' : 'of the voters '}must vote Yes. If the vote fails, the next player becomes President. Three failed votes in a row enacts the top law automatically.`)}
         ${g.myVote !== null ? '<p class="center muted" style="font-size:12px;margin:10px 0 0">You can change your vote until the last person votes.</p>' : ''}`;
       break;
     }
@@ -602,7 +627,7 @@ function actionHTML(g) {
 
 function seatsHTML(g) {
   const lv = g.lastVote;
-  const showVotes = lv && g.phase !== 'vote';
+  const showVotes = lv && lv.votes && g.phase !== 'vote';
   return `<div class="seats">${g.players.map((p) => {
     const role = g.roles[p.id];
     const isPres = p.id === g.presId, isChanc = p.id === g.chancId, isNom = g.phase === 'vote' && p.id === g.nomineeId;
@@ -656,7 +681,7 @@ function gameHTML() {
   if (ui.key !== actKey) { ui.key = actKey; ui.sel = null; }
 
   const boardsKey = `${g.libLaws}|${g.usLaws}|${g.tracker}|${g.deckCount}`;
-  const seatsKey = JSON.stringify([g.players, g.presId, g.chancId, g.nomineeId, g.phase, g.lastVote, S.members.map((m) => m.connected)]);
+  const seatsKey = JSON.stringify([g.players, g.presId, g.chancId, g.nomineeId, g.phase, g.lastVote, g.voters, S.members.map((m) => m.connected)]);
   return `${top}
     <div class="${sectionClass('boards', boardsKey)}">${boardsHTML(g)}</div>
     ${main}
@@ -667,7 +692,7 @@ function gameHTML() {
     <ul class="log ${sectionClass('log', stamp(g))}">${g.log.slice().reverse().map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>
     ${isHost && g.phase !== 'over' ? `<details style="margin-top:18px"><summary class="muted" style="font-size:12px;color:var(--muted)">Host options</summary>
       <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-        ${g.phase === 'vote' && g.players.some((p) => p.alive && !p.voted && !(S.members.find((m) => m.id === p.id) || {}).connected) ? '<button class="btn ghost sm" data-act="forceVotes">Count offline voters as No</button>' : ''}
+        ${g.phase === 'vote' && g.players.some((p) => g.voters.includes(p.id) && !p.voted && !(S.members.find((m) => m.id === p.id) || {}).connected) ? '<button class="btn ghost sm" data-act="forceVotes">Count offline voters as No</button>' : ''}
         <button class="btn ghost sm" data-act="end">End game for everyone</button></div>
       <p class="muted" style="font-size:11px;margin:8px 0 0">If someone's phone dies they can reopen the link and rejoin their seat automatically.</p></details>` : ''}`;
 }
@@ -677,6 +702,7 @@ function rulesHTML() {
   return `
   <div class="eyebrow">How to play</div><h2 class="brand" style="font-size:22px;margin:6px 0 4px">Iron Ballot</h2>
   <p>Players are secretly split into two teams. <b style="color:var(--blue-2)">Loyalists</b> are the majority but don't know who anyone is. <b style="color:var(--red-2)">Usurpers</b> know each other and secretly support a hidden leader, <b style="color:#ffb36b">the Tyrant</b>.</p>
+  ${S ? `<p><b>This room:</b> ${optsText(S.game ? S.game.opts : S.opts)}</p>` : ''}
   <h4>How to win</h4>
   <ul>
     <li><b style="color:var(--blue-2)">Loyalists</b> win by enacting <b>5 Loyalist laws</b> or by <b>executing the Tyrant</b>.</li>
@@ -685,7 +711,7 @@ function rulesHTML() {
   <h4>Each round</h4>
   <ul>
     <li><b>1. Nominate.</b> The President nominates a Chancellor. Whoever was just in government can't be nominated: with more than 7 players alive that's the last elected President and Chancellor, otherwise only the last Chancellor.</li>
-    <li><b>2. Vote.</b> Everyone alive votes Yes or No. More than half Yes = elected. Otherwise the presidency moves to the next player and the <b>Election Tracker</b> goes up. After 3 failed elections in a row, the top law is enacted automatically (no power, term limits reset).</li>
+    <li><b>2. Vote.</b> Everyone alive votes Yes or No (the host can have the President and nominee sit out, or keep votes secret). More than half Yes = elected. Otherwise the presidency moves to the next player and the <b>Election Tracker</b> goes up. After 3 failed elections in a row, the top law is enacted automatically (no power, term limits reset).</li>
     <li><b>3. Legislate.</b> The President secretly draws 3 laws and discards 1. The Chancellor gets the other 2 and enacts 1. Nobody else sees the cards, so anyone can lie about them.</li>
     <li><b>4. Power.</b> Some Usurper laws give the President a one-time power (shown on the red board). Then the presidency moves to the next player.</li>
   </ul>
@@ -716,7 +742,15 @@ document.addEventListener('click', (e) => {
   const act = el.dataset.act, v = el.dataset.v;
   const nameVal = () => { const n = ($('#name')?.value || '').trim(); if (!n) { toast('Enter your name first', true); $('#name')?.focus(); return null; } setName(n); return n; };
   switch (act) {
-    case 'create': { const n = nameVal(); if (n && !busy) { busy = true; send({ t: 'create', name: n }); render(); } break; }
+    case 'setup': if (nameVal()) { ui.setup = true; render(); scrollTo(0, 0); } break;
+    case 'setup-back': ui.setup = false; render(); break;
+    case 'opt': {
+      const o = S ? S.opts : newOpts, val = !o[v];
+      el.setAttribute('aria-checked', String(val)); vibrate(10);
+      if (S) send({ t: 'options', opts: { [v]: val } }); else { newOpts[v] = val; render(); }
+      break;
+    }
+    case 'create': { const n = savedName() || nameVal(); if (n && !busy) { busy = true; send({ t: 'create', name: n, opts: { ...newOpts } }); render(); } break; }
     case 'join': {
       const n = nameVal(); if (!n) break;
       const code = ($('#code')?.value || '').trim().toUpperCase();
@@ -776,7 +810,7 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && ui.screen === 'home' && !e.target.closest('#chatForm')) { const b = $('[data-act="join"]') && urlCode() ? $('[data-act="join"]') : null; (b || ($('#code')?.value ? $('[data-act="join"]') : $('[data-act="create"]')))?.click(); }
+  if (e.key === 'Enter' && ui.screen === 'home' && !e.target.closest('#chatForm')) { const b = $('[data-act="join"]') && urlCode() ? $('[data-act="join"]') : null; (b || ($('#code')?.value ? $('[data-act="join"]') : $('[data-act="setup"]')))?.click(); }
 });
 
 render();
