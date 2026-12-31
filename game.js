@@ -1,5 +1,6 @@
 // Iron Ballot - pure game logic (no networking).
-// Teams: Loyalists (L) vs Usurpers (U). The Usurpers' hidden leader is the Tyrant (T).
+// Teams: Detectives (L) vs Mafia (U). The Mafia's hidden boss is the Godfather (T).
+// In code: president = Chief, chancellor = Partner, law L/U = real/planted evidence, execute = arrest.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.IBGame = factory();
@@ -80,7 +81,7 @@ class Game {
     this.winReason = null;
     this.log = [];
     this.lastEnacted = null;
-    this.addLog(`The game begins. ${this.pres.name} is the first President.`);
+    this.addLog(`The case is open. ${this.pres.name} is the first Chief.`);
   }
 
   // ---------- helpers ----------
@@ -108,7 +109,7 @@ class Game {
     if (this.deck.length < 3) {
       this.deck = shuffle([...this.deck, ...this.discard], this.rnd);
       this.discard = [];
-      this.addLog('The law deck was reshuffled.');
+      this.addLog('The shredded evidence was mixed back into the pile.');
     }
   }
   eligibleChancellors() {
@@ -128,7 +129,7 @@ class Game {
     this.addLog(reason);
   }
   requirePhase(ph) { if (this.phase !== ph) fail('Not allowed right now'); }
-  requirePres(pid) { if (pid !== this.pres.id) fail('Only the President can do that'); }
+  requirePres(pid) { if (pid !== this.pres.id) fail('Only the Chief can do that'); }
 
   // ---------- turn flow ----------
   advancePresident() {
@@ -149,7 +150,7 @@ class Game {
     this.peek = null;
     this.investigation = null;
     this.phase = 'nominate';
-    this.addLog(`${this.pres.name} is now President.`);
+    this.addLog(`${this.pres.name} is now Chief.`);
   }
 
   nominate(pid, targetId) {
@@ -159,14 +160,14 @@ class Game {
     this.nomineeId = targetId;
     this.votes = {};
     this.phase = 'vote';
-    this.addLog(`${this.pres.name} nominated ${this.byId(targetId).name} for Chancellor.`);
+    this.addLog(`${this.pres.name} picked ${this.byId(targetId).name} as Partner.`);
   }
 
   vote(pid, yes) {
     this.requirePhase('vote');
     const p = this.byId(pid);
     if (!p || !p.alive) fail('You cannot vote');
-    if (!this.voters.includes(p)) fail('The President and nominee sit this vote out');
+    if (!this.voters.includes(p)) fail('The Chief and their pick sit this vote out');
     this.votes[pid] = !!yes;
     if (this.voters.every((a) => a.id in this.votes)) this.tallyVotes();
   }
@@ -181,7 +182,7 @@ class Game {
     this.addLog(`Vote ${passed ? 'PASSED' : 'FAILED'} (${yes} Yes / ${voters.length - yes} No) for ${this.pres.name} & ${nominee.name}.`);
     if (passed) {
       if (this.usLaws >= 3 && nominee.role === 'T') {
-        return this.end('U', `${nominee.name} was the Tyrant and was elected Chancellor! The Usurpers win.`);
+        return this.end('U', `${nominee.name} is the Godfather, and was just voted in as Partner! The Mafia wins.`);
       }
       this.chancId = this.nomineeId;
       this.lastPresId = this.pres.id;
@@ -203,7 +204,7 @@ class Game {
       this.tracker = 0;
       this.lastPresId = null;
       this.lastChancId = null;
-      this.addLog('Three failed elections: the country is in chaos! The top law is enacted.');
+      this.addLog('Three failed votes in a row: the next piece of evidence is filed by itself.');
       this.enact(card, false);
     } else {
       this.advancePresident();
@@ -220,7 +221,7 @@ class Game {
 
   chancEnact(pid, i) {
     this.requirePhase('chanc_enact');
-    if (pid !== this.chancId) fail('Only the Chancellor can do that');
+    if (pid !== this.chancId) fail('Only the Partner can do that');
     if (!(i >= 0 && i < 2)) fail('Bad card');
     const card = this.hand.splice(i, 1)[0];
     this.discard.push(...this.hand);
@@ -230,10 +231,10 @@ class Game {
 
   requestVeto(pid) {
     this.requirePhase('chanc_enact');
-    if (pid !== this.chancId) fail('Only the Chancellor can do that');
-    if (!this.vetoUnlocked || this.vetoDenied) fail('Veto not available');
+    if (pid !== this.chancId) fail('Only the Partner can do that');
+    if (!this.vetoUnlocked || this.vetoDenied) fail('Nothing can be tossed right now');
     this.phase = 'veto';
-    this.addLog(`Chancellor ${this.byId(pid).name} proposes a veto.`);
+    this.addLog(`Partner ${this.byId(pid).name} wants to toss both pieces.`);
   }
 
   answerVeto(pid, accept) {
@@ -242,13 +243,13 @@ class Game {
     if (accept) {
       this.discard.push(...this.hand);
       this.hand = [];
-      this.addLog(`President ${this.pres.name} agreed. Both laws were vetoed.`);
+      this.addLog(`Chief ${this.pres.name} agreed. Both pieces were tossed.`);
       this.ensureDeck();
       this.failedElection();
     } else {
       this.vetoDenied = true;
       this.phase = 'chanc_enact';
-      this.addLog(`President ${this.pres.name} refused the veto.`);
+      this.addLog(`Chief ${this.pres.name} said no.`);
     }
   }
 
@@ -256,21 +257,21 @@ class Game {
     this.lastEnacted = card;
     if (card === 'L') {
       this.libLaws++;
-      this.addLog('A Loyalist law was enacted.');
+      this.addLog('Real evidence was filed.');
     } else {
       this.usLaws++;
-      this.addLog('A Usurper law was enacted.');
+      this.addLog('Planted evidence was filed.');
     }
-    if (this.libLaws >= LOYALIST_LAWS_TO_WIN) return this.end('L', 'Five Loyalist laws were enacted. The Loyalists win!');
-    if (this.usLaws >= USURPER_LAWS_TO_WIN) return this.end('U', 'Six Usurper laws were enacted. The Usurpers win!');
+    if (this.libLaws >= LOYALIST_LAWS_TO_WIN) return this.end('L', 'Five pieces of real evidence are on file. The Detectives cracked the case!');
+    if (this.usLaws >= USURPER_LAWS_TO_WIN) return this.end('U', 'Six pieces of planted evidence are on file. The case falls apart and the Mafia wins!');
     this.ensureDeck();
     const power = card === 'U' && withPower ? this.track[this.usLaws - 1] : null;
     if (power) {
       this.power = power;
       this.phase = 'power';
       if (power === 'peek') this.peek = this.deck.slice(0, 3);
-      const label = { peek: 'Policy Peek', investigate: 'Investigate Loyalty', special: 'Special Election', execute: 'Execution' }[power];
-      this.addLog(`President ${this.pres.name} gains a power: ${label}.`);
+      const label = { peek: 'Sneak Peek', investigate: 'Background Check', special: 'Pass the Badge', execute: 'Arrest' }[power];
+      this.addLog(`Chief ${this.pres.name} can use: ${label}.`);
     } else {
       this.advancePresident();
     }
@@ -282,7 +283,7 @@ class Game {
     const t = targetId != null ? this.byId(targetId) : null;
     switch (this.power) {
       case 'peek':
-        this.addLog(`${this.pres.name} looked at the top three laws.`);
+        this.addLog(`${this.pres.name} peeked at the next three pieces of evidence.`);
         return this.advancePresident();
       case 'investigate':
         if (this.investigation) { // second call = done
@@ -291,19 +292,19 @@ class Game {
         if (!t || !t.alive || t.id === pid || t.investigated) fail('Pick another player');
         t.investigated = true;
         this.investigation = { targetId: t.id, party: t.role === 'L' ? 'L' : 'U' };
-        this.addLog(`${this.pres.name} investigated ${t.name}'s loyalty.`);
+        this.addLog(`${this.pres.name} ran a background check on ${t.name}.`);
         return;
       case 'special':
         if (!t || !t.alive || t.id === pid) fail('Pick another player');
         this.returnIdx = this.presIdx;
         this.specialTarget = this.idx(t.id);
-        this.addLog(`${this.pres.name} called a Special Election: ${t.name} will be the next President.`);
+        this.addLog(`${this.pres.name} passed the badge: ${t.name} will be the next Chief.`);
         return this.advancePresident();
       case 'execute':
         if (!t || !t.alive || t.id === pid) fail('Pick another player');
         t.alive = false;
-        this.addLog(`${this.pres.name} executed ${t.name}.`);
-        if (t.role === 'T') return this.end('L', `${t.name} was the Tyrant! The Loyalists win.`);
+        this.addLog(`${this.pres.name} arrested ${t.name}.`);
+        if (t.role === 'T') return this.end('L', `${t.name} was the Godfather! The Detectives win.`);
         return this.advancePresident();
       default:
         fail('No power');

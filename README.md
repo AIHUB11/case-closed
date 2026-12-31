@@ -1,6 +1,6 @@
 # Iron Ballot
 
-An original online hidden-role game of loyalty and betrayal for **4–16 players**, each on their own phone. No accounts, no app and no game server.
+An original online hidden-role detective game (Detectives vs the Mafia and their hidden Godfather) for **4–16 players**, each on their own phone. No accounts, no app and no game server.
 
 **Play:** https://aihub11.github.io/iron-ballot/
 

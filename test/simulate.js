@@ -56,5 +56,5 @@ for (let n = 4; n <= 16; n++) {
     stats[n][g.winner]++; stats[n].steps += steps;
   }
 }
-for (const n in stats) console.log(`${n} players: Loyalists ${(stats[n].L / 15).toFixed(0)}%  Usurpers ${(stats[n].U / 15).toFixed(0)}%  (random play)`);
+for (const n in stats) console.log(`${n} players: Detectives ${(stats[n].L / 15).toFixed(0)}%  Mafia ${(stats[n].U / 15).toFixed(0)}%  (random play)`);
 console.log('All simulations passed');

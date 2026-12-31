@@ -9,15 +9,17 @@ const trackFor = (n) => (n <= 6 ? [null, null, 'peek', 'execute', 'execute'] : n
 
 /* ---------------- icons (original artwork) ---------------- */
 const I = {
-  crest: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M32 6l21 8v15c0 13-9 23-21 28C20 52 11 42 11 29V14z"/><path d="M22 27h20M22 35h20M32 18v26" stroke-linecap="round"/></svg>',
-  shield: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M24 4l16 6v11c0 10-7 18-16 22C15 39 8 31 8 21V10z" fill="currentColor" fill-opacity=".18"/><path d="M17 23l5 5 9-10" stroke-linecap="round"/></svg>',
-  dagger: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4l4 8v16h-8V12z" fill="currentColor" fill-opacity=".2"/><path d="M14 28h20M24 28v8"/><circle cx="24" cy="40" r="3.5"/></svg>',
-  crown: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M7 16l9 8 8-14 8 14 9-8-4 22H11z" fill="currentColor" fill-opacity=".2"/><circle cx="24" cy="29" r="3.5" fill="currentColor"/></svg>',
-  eye: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z"/><circle cx="24" cy="24" r="5" fill="currentColor"/></svg>',
+  crest: '<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="27" r="17"/><path d="M40 40l15 15" stroke-width="6"/><path d="M19 33c0-9 3-14 8-14s8 5 8 12M24 35c1-3 1-6 1-9M30 36c1-3 1-6 0-9"/></svg>',
+  shield: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 5l5 4 7-1 1 7 6 4-3 6 3 6-6 4-1 7-7-1-5 4-5-4-7 1-1-7-6-4 3-6-3-6 6-4 1-7 7 1z" fill="currentColor" fill-opacity=".18"/><circle cx="24" cy="24" r="6"/><path d="M28.500 28.500l5 5"/></svg>',
+  dagger: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 27c0-11 2-17 6-17 2 0 3 2 5 2s3-2 5-2c4 0 6 6 6 17" fill="currentColor" fill-opacity=".2"/><path d="M4 29c5 5 35 5 40 0"/><path d="M13 24c6 2.500 16 2.500 22 0"/><path d="M15 39h6M27 39h6"/></svg>',
+  crown: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="31" r="12"/><path d="M15 12h18l-3 8H18z" fill="currentColor" fill-opacity=".3"/><path d="M15 12l3-5h12l3 5"/></svg>',
+  eye: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14h14l4 5h18v20H6z" fill="currentColor" fill-opacity=".15"/><path d="M15 29s3.500-5 9-5 9 5 9 5-3.500 5-9 5-9-5-9-5z"/><circle cx="24" cy="29" r="1.500" fill="currentColor"/></svg>',
   lens: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><circle cx="21" cy="21" r="12"/><path d="M30 30l11 11"/></svg>',
-  baton: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 38l20-20M26 10l12 12-6 6-12-12z" fill="currentColor" fill-opacity=".2"/></svg>',
-  target: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="24" cy="24" r="14"/><circle cx="24" cy="24" r="4" fill="currentColor"/><path d="M24 4v8M24 36v8M4 24h8M36 24h8"/></svg>',
-  laurel: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 40C8 33 7 21 13 11M32 40c8-7 9-19 3-29"/><path d="M12 30l-5-2M11 22l-5-3M13 14l-4-4M36 30l5-2M37 22l5-3M35 14l4-4"/><path d="M24 18l2.6 5.4 5.9.8-4.3 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="currentColor"/></svg>',
+  baton: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17h22l-6-6M38 31H16l6 6"/></svg>',
+  target: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="30" r="10"/><circle cx="35" cy="30" r="10"/><path d="M13 20c0-9 22-9 22 0"/><path d="M13 30h.01M35 30h.01" stroke-width="6"/></svg>',
+  laurel: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h28v32H10z" fill="currentColor" fill-opacity=".12"/><path d="M17 25l5 5 10-12"/></svg>',
+  print: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 33c-2-15 3-23 12-23s13 7 12 18M17 37c-2-13 0-20 7-20s8 8 6 21M23 40c1-6 0-11 1-15M35 34c0 2-1 4-1 5"/></svg>',
+  forged: '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M11 6h18l8 8v28H11z" fill="currentColor" fill-opacity=".15"/><path d="M29 6v8h8M18 21l12 12M30 21L18 33"/></svg>',
   help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
   card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M9 8h6M9 12h6" stroke-linecap="round"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>',
@@ -25,18 +27,18 @@ const I = {
   bulb: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>',
 };
 const POWER = {
-  peek: { icon: I.eye, name: 'Policy Peek', short: 'Peek', desc: 'The President secretly looks at the top 3 laws of the deck.' },
-  investigate: { icon: I.lens, name: 'Investigate Loyalty', short: 'Investigate', desc: "The President secretly learns one player's team. (The Tyrant shows as Usurper.)" },
-  special: { icon: I.baton, name: 'Special Election', short: 'Special', desc: 'The President chooses who will be the next President.' },
-  execute: { icon: I.target, name: 'Execution', short: 'Execute', desc: 'The President eliminates a player. If it was the Tyrant, the Loyalists win.' },
+  peek: { icon: I.eye, name: 'Sneak Peek', short: 'Sneak Peek', desc: 'The Chief secretly looks at the next 3 pieces of evidence.' },
+  investigate: { icon: I.lens, name: 'Background Check', short: 'Background Check', desc: "The Chief secretly learns which side one player is on. (The Godfather shows up as Mafia.)" },
+  special: { icon: I.baton, name: 'Pass the Badge', short: 'Pass the Badge', desc: 'The Chief picks who will be the next Chief.' },
+  execute: { icon: I.target, name: 'Arrest', short: 'Arrest', desc: 'The Chief puts one player behind bars, out of the game. If it was the Godfather, the Detectives win.' },
 };
 const ROLE = {
-  L: { name: 'Loyalist', team: 'Loyalist team', icon: I.shield, cls: 'L',
-    goal: 'Enact 5 Loyalist laws, or find and execute the Tyrant. You do not know who anyone is. Watch the votes, question the President and Chancellor, and trust carefully.' },
-  U: { name: 'Usurper', team: 'Usurper team', icon: I.dagger, cls: 'U',
-    goal: 'Enact 6 Usurper laws, or get the Tyrant elected Chancellor once 3 Usurper laws are on the board. Blend in, spread doubt and protect the Tyrant.' },
-  T: { name: 'The Tyrant', team: 'Usurper team', icon: I.crown, cls: 'T',
-    goal: 'You lead the Usurpers. Act like a trustworthy Loyalist. If you are elected Chancellor after 3 Usurper laws are enacted, your team wins instantly. If you are executed, your team loses.' },
+  L: { name: 'Detective', team: 'Detectives', icon: I.shield, cls: 'L',
+    goal: 'Crack the case: file 5 pieces of real evidence, or arrest the Godfather. You don\'t know who anyone is, so watch the votes and compare stories.' },
+  U: { name: 'Mafia', team: 'The Mafia', icon: I.dagger, cls: 'U',
+    goal: 'Ruin the case: file 6 pieces of planted evidence, or get the Godfather voted in as Partner once 3 are filed. Blend in and keep suspicion off the Godfather.' },
+  T: { name: 'Godfather', team: 'The Mafia', icon: I.crown, cls: 'T',
+    goal: 'You run the Mafia, so play the honest detective. If you\'re voted in as Partner after 3 pieces of planted evidence are filed, your side wins on the spot. If you\'re arrested, it\'s over.' },
 };
 
 /* ---------------- state ---------------- */
@@ -109,7 +111,7 @@ function onState(n) {
         const before = pg.players.find((q) => q.id === p.id);
         if (before && before.alive && !p.alive) showExecution(p);
       });
-      if (ng.phase === 'power' && pg.phase !== 'power' && ng.presId !== S.you) toast(`President ${nameOf(ng.presId)} gains a power: ${POWER[ng.power].name}`);
+      if (ng.phase === 'power' && pg.phase !== 'power' && ng.presId !== S.you) toast(`Chief ${nameOf(ng.presId)} can use: ${POWER[ng.power].name}`);
       if (ng.phase === 'over' && pg.phase !== 'over') queueOverlay(null, { onShow: () => {}, skip: true, after: confetti });
     }
     const tk = turnKey(ng);
@@ -165,13 +167,13 @@ function showRole(isNew) {
   const others = Object.entries(g.roles).filter(([id]) => id !== S.you);
   let team = '';
   if (myRole !== 'L' && others.length) {
-    team = `<div class="team-list">${others.map(([id, r]) => `<span class="${r}">${esc(nameOf(id))} · ${r === 'T' ? 'Tyrant' : 'Usurper'}</span>`).join('')}</div>`;
+    team = `<div class="team-list">${others.map(([id, r]) => `<span class="${r}">${esc(nameOf(id))} · ${r === 'T' ? 'Godfather' : 'Mafia'}</span>`).join('')}</div>`;
   } else if (myRole === 'T' && !g.tyrantKnowsTeam) {
-    team = `<div class="team-list"><span>Your Usurpers know who you are, but you don't know them</span></div>`;
+    team = `<div class="team-list"><span>Your Mafia know who you are, but you don't know them</span></div>`;
   } else if (myRole === 'U' && !others.length) {
     team = '';
   }
-  const solo = myRole === 'T' && g.players.length === 4 ? '<div class="team-list"><span class="T">With 4 players you are the only Usurper</span></div>' : '';
+  const solo = myRole === 'T' && g.players.length === 4 ? '<div class="team-list"><span class="T">With 4 players, you are the only Mafia member</span></div>' : '';
   queueOverlay(`
     <div class="eyebrow">${isNew ? 'Your secret role' : 'Keep it hidden'}</div>
     <div style="height:14px"></div>
@@ -192,27 +194,27 @@ function showVoteReveal(g) {
     <div class="vr-grid">${cards.map(([y, name], k) => `<div class="vr"><div class="in" style="animation-delay:${0.15 + k * 0.09}s">
       <div class="fc ${y ? 'y' : 'n'}"><b>${y ? 'YES' : 'NO'}</b>${name ? `<small>${esc(name)}</small>` : ''}</div>
       <div class="fc bk"></div></div></div>`).join('')}</div>
-    <div class="verdict ${lv.passed ? 'pass' : 'fail'}" style="animation-delay:${0.3 + cards.length * 0.09}s">${lv.passed ? 'ELECTED' : 'REJECTED'}</div>
-    <p style="margin-top:14px">${lv.yes} Yes · ${lv.no} No${lv.votes ? '' : ' (secret ballot)'}. ${lv.passed ? `${esc(nameOf(lv.presId))} and ${esc(nameOf(lv.nomineeId))} now form the government.` : 'A majority of Yes votes was needed. The Election Tracker moves forward.'}</p>
+    <div class="verdict ${lv.passed ? 'pass' : 'fail'}" style="animation-delay:${0.3 + cards.length * 0.09}s">${lv.passed ? 'APPROVED' : 'REJECTED'}</div>
+    <p style="margin-top:14px">${lv.yes} Yes · ${lv.no} No${lv.votes ? '' : ' (secret ballot)'}. ${lv.passed ? `${esc(nameOf(lv.presId))} and ${esc(nameOf(lv.nomineeId))} are now on the case.` : 'More than half had to say Yes. That counts as a failed vote.'}</p>
     <button class="btn" data-act="ov-close">Continue</button>`, { auto: 9000, onShow: () => vibrate(40) });
 }
 function showLaw(type, chaos) {
   const L = type === 'L';
   queueOverlay(`
-    ${chaos ? '<div class="eyebrow" style="color:var(--red-2)">Three failed elections: chaos!</div>' : '<div class="eyebrow">A new law is enacted</div>'}
+    ${chaos ? '<div class="eyebrow" style="color:var(--red-2)">Three failed votes in a row</div>' : '<div class="eyebrow">New evidence on file</div>'}
     <div style="height:18px"></div>
     <div style="position:relative"><div class="burst ${type}"></div>
-    <div class="biglaw ${type}">${L ? I.shield : I.dagger}<b>${L ? 'LOYALIST' : 'USURPER'} LAW</b></div></div>
-    <h2>${L ? 'Loyalist law passed' : 'Usurper law passed'}</h2>
-    <p>${chaos ? 'Nobody could form a government, so the top law of the deck was enacted automatically. No power is granted, and term limits are reset.' : L ? 'One step closer to a Loyalist victory.' : 'The Usurpers grow stronger.'}</p>
+    <div class="biglaw ${type}">${L ? I.print : I.forged}<b>${L ? 'REAL' : 'PLANTED'}</b><small>Evidence</small></div></div>
+    <h2>${L ? 'Real evidence filed' : 'Planted evidence filed'}</h2>
+    <p>${chaos ? 'Nobody could agree on a team, so the next piece of evidence was filed by itself. No power this time, and anyone can be Partner next round.' : L ? 'The Detectives are closing in.' : 'The Mafia is muddying the case.'}</p>
     <button class="btn" data-act="ov-close">Continue</button>`, { auto: 7000, onShow: () => vibrate(L ? 50 : [60, 40, 60]) });
 }
 function showExecution(p) {
   queueOverlay(`
-    <div class="eyebrow" style="color:var(--red-2)">Execution</div>
+    <div class="eyebrow" style="color:var(--red-2)">Arrest</div>
     <div style="width:120px;height:120px;margin:20px auto 0;color:var(--red);animation:bigflip 1s var(--spring) both">${I.target}</div>
-    <h2>${esc(p.name)} was executed</h2>
-    <p>${S.game.phase === 'over' ? 'Their role is revealed…' : 'They were not the Tyrant. Their role stays secret. They can no longer vote, talk about the game or hold office.'}</p>
+    <h2>${esc(p.name)} was arrested</h2>
+    <p>${S.game.phase === 'over' ? 'Now we find out who they really were…' : 'They weren\'t the Godfather. Which side they were on stays secret, and they\'re out: no voting, no hints, no jobs.'}</p>
     <button class="btn" data-act="ov-close">Continue</button>`, { onShow: () => vibrate([100, 50, 200]) });
 }
 function showRules() {
@@ -271,7 +273,7 @@ function renderChat(scrollToEnd) {
   if (scrollToEnd || nearBottom) list.scrollTop = list.scrollHeight;
   const b = $('#chatBadge'); b.textContent = chat.unread > 9 ? '9+' : chat.unread; b.classList.toggle('hidden', !chat.unread);
   const inp = $('#chatInput'); const muted = isMuted();
-  inp.disabled = muted; inp.placeholder = muted ? 'Executed players stay silent…' : 'Say something…';
+  inp.disabled = muted; inp.placeholder = muted ? 'No talking from behind bars…' : 'Say something…';
 }
 function openChat(v) {
   chat.open = v;
@@ -335,7 +337,7 @@ function hue(s) { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCode
 function avatar(name, cls = '') { return `<div class="avatar ${cls}" style="background:linear-gradient(145deg,hsl(${hue(name)} 55% 50%),hsl(${(hue(name) + 40) % 360} 55% 32%))">${esc((name || '?')[0].toUpperCase())}</div>`; }
 function lawCard(type, i, extra = '') {
   const L = type === 'L';
-  return `<div class="law ${type} ${extra}" ${i != null ? `data-act="pick" data-v="${i}"` : ''}><div class="face">${L ? I.shield : I.dagger}<b>${L ? 'LOYALIST' : 'USURPER'}</b><small>Law</small></div></div>`;
+  return `<div class="law ${type} ${extra}" ${i != null ? `data-act="pick" data-v="${i}"` : ''}><div class="face">${L ? I.print : I.forged}<b>${L ? 'REAL' : 'PLANTED'}</b><small>Evidence</small></div></div>`;
 }
 function hint(text) { return `<p style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:14px 0 0;color:#c5cbd8"><span style="color:var(--gold);flex:none;margin-top:1px">${I.bulb}</span><span>${text}</span></p>`; }
 function waiting(text) { return `<div class="waiting"><div class="spinner"></div><div>${text}</div></div>`; }
@@ -361,7 +363,7 @@ function render() {
 }
 
 const OPTIONS = [
-  { key: 'govVotes', title: 'Candidates can vote', on: 'Everyone votes, including the two up for election.', off: 'The President and nominee sit out their own vote.' },
+  { key: 'govVotes', title: 'Chief & Partner can vote', on: 'Everyone votes, including the pair being voted on.', off: 'The Chief and their pick sit out their own vote.' },
   { key: 'showVotes', title: 'Show who voted what', on: 'Names are shown next to every Yes and No.', off: 'Secret ballot: only the totals are shown.' },
 ];
 const newOpts = { govVotes: true, showVotes: true };
@@ -383,9 +385,9 @@ function homeHTML() {
   return `<div class="stagger">
     <div class="hero">
       <div class="crest" style="color:var(--gold)">${I.crest}</div>
-      <div class="eyebrow">A game of loyalty &amp; betrayal</div>
+      <div class="eyebrow">A game of clues &amp; double-crosses</div>
       <h1 class="brand" style="margin-top:8px">IRON BALLOT</h1>
-      <p>Loyalists must pass good laws. Usurpers secretly want to seize power for the hidden Tyrant. Nobody knows who to trust.</p>
+      <p>The Detectives are building a case. The Mafia is planting evidence to protect their hidden Godfather. Who do you trust?</p>
     </div>
     <div class="card">
       <label class="field"><span>Your name</span><input id="name" class="input" maxlength="16" placeholder="e.g. Sam" autocomplete="nickname"></label>
@@ -413,11 +415,11 @@ function setupInfo(n) {
   const [l, u] = ROLE_TABLE[n];
   const tr = trackFor(n).filter(Boolean).map((p) => POWER[p].short);
   return `<div class="setup-grid">
-      <div><b style="color:var(--blue-2)">${l}</b><small>Loyalists</small></div>
-      <div><b style="color:var(--red-2)">${u}</b><small>Usurpers</small></div>
-      <div><b style="color:#ffb36b">1</b><small>Tyrant</small></div>
+      <div><b style="color:var(--blue-2)">${l}</b><small>Detectives</small></div>
+      <div><b style="color:var(--red-2)">${u}</b><small>Mafia</small></div>
+      <div><b style="color:#ffb36b">1</b><small>Godfather</small></div>
     </div>
-    <p class="muted" style="font-size:12px;margin:10px 0 0">Powers on the Usurper board: ${tr.join(', ')}. ${n <= 6 ? 'The Tyrant knows the Usurpers.' : 'The Tyrant does not know the Usurpers.'}</p>`;
+    <p class="muted" style="font-size:12px;margin:10px 0 0">Chief powers in this game: ${tr.join(', ')}. The Godfather ${n <= 6 ? 'knows' : 'doesn\'t know'} who the Mafia are.</p>`;
 }
 
 function lobbyHTML() {
@@ -465,28 +467,28 @@ function boardsHTML(g) {
   const libSlots = Array.from({ length: g.libGoal }, (_, i) => {
     const filled = i < g.libLaws;
     const fresh = filled && i >= prevLib ? 'fresh' : '';
-    return `<div class="slot ${i === g.libGoal - 1 ? 'win' : ''}">${filled ? `<div class="law-mini L ${fresh}">${I.shield}</div>` : i === g.libGoal - 1 ? `<div class="pw">${I.laurel}</div>` : ''}</div>`;
+    return `<div class="slot ${i === g.libGoal - 1 ? 'win' : ''}">${filled ? `<div class="law-mini L ${fresh}">${I.print}</div>` : i === g.libGoal - 1 ? `<div class="pw">${I.laurel}</div>` : ''}</div>`;
   }).join('');
   const usSlots = Array.from({ length: g.usGoal }, (_, i) => {
     const filled = i < g.usLaws;
     const fresh = filled && i >= prevUs ? 'fresh' : '';
     const pw = g.track[i];
     const icon = i === g.usGoal - 1 ? I.laurel : pw ? POWER[pw].icon : '';
-    return `<div class="slot ${i === g.usGoal - 1 ? 'win' : ''}" title="${pw ? POWER[pw].name : ''}">${filled ? `<div class="law-mini U ${fresh}">${I.dagger}</div>` : icon ? `<div class="pw">${icon}</div>` : ''}</div>`;
+    return `<div class="slot ${i === g.usGoal - 1 ? 'win' : ''}" title="${pw ? POWER[pw].name : ''}">${filled ? `<div class="law-mini U ${fresh}">${I.forged}</div>` : icon ? `<div class="pw">${icon}</div>` : ''}</div>`;
   }).join('');
   ui.lastLib = g.libLaws; ui.lastUs = g.usLaws;
   const danger = g.usLaws >= 3;
   return `<div class="boards">
-    <div class="board lib"><div class="board-h"><span>Loyalist laws</span><span>${g.libLaws} / ${g.libGoal}</span></div><div class="slots five">${libSlots}</div></div>
-    <div class="board us"><div class="board-h"><span>Usurper laws</span><span>${g.usLaws} / ${g.usGoal}</span></div><div class="slots six">${usSlots}</div>
+    <div class="board lib"><div class="board-h"><span>Real evidence</span><span>${g.libLaws} / ${g.libGoal}</span></div><div class="slots five">${libSlots}</div></div>
+    <div class="board us"><div class="board-h"><span>Planted evidence</span><span>${g.usLaws} / ${g.usGoal}</span></div><div class="slots six">${usSlots}</div>
       <div style="font-size:11px;margin-top:8px;color:${danger ? 'var(--red-2)' : 'var(--muted)'}">
-        ${danger ? '<b>Danger zone:</b> electing the Tyrant as Chancellor now wins the game for the Usurpers.' : 'After 3 Usurper laws, electing the Tyrant as Chancellor wins the game for the Usurpers.'}
-        ${g.vetoUnlocked ? ' <b style="color:var(--gold-2)">Veto power unlocked.</b>' : ''}
+        ${danger ? '<b>Watch out:</b> if the Godfather is voted in as Partner now, the Mafia wins.' : 'Once 3 are filed, voting in the Godfather as Partner wins it for the Mafia.'}
+        ${g.vetoUnlocked ? ' <b style="color:var(--gold-2)">Tossing evidence is unlocked.</b>' : ''}
       </div></div>
   </div>
   <div class="status-row">
-    <div class="tracker" title="Election Tracker">Failed elections ${[0, 1, 2].map((i) => `<i class="${i < g.tracker ? 'on' : ''}"></i>`).join('')}</div>
-    <div class="piles"><span class="pile">Deck <b>${g.deckCount}</b></span><span class="pile">Discard <b>${g.discardCount}</b></span></div>
+    <div class="tracker" title="Failed votes in a row">Failed votes ${[0, 1, 2].map((i) => `<i class="${i < g.tracker ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="piles"><span class="pile">Pile <b>${g.deckCount}</b></span><span class="pile">Shredded <b>${g.discardCount}</b></span></div>
   </div>`;
 }
 
@@ -514,15 +516,15 @@ function actionHTML(g) {
         const eligible = g.eligible || [];
         const dis = {}; const lab = {};
         g.players.filter((p) => p.alive && p.id !== me && !eligible.includes(p.id)).forEach((p) => { dis[p.id] = true; lab[p.id] = 'just served'; });
-        body = `<span class="eyebrow">You are the President</span><h2>Nominate a Chancellor</h2>
-          <p>Choose a player to govern with you. Everyone will vote on your team.</p>
+        body = `<span class="eyebrow">You are the Chief</span><h2>Pick your Partner</h2>
+          <p>Choose who works this case with you. Then the table votes on the two of you.</p>
           ${choiceGrid(eligible, dis, lab)}
-          <div class="mini-actions"><button class="btn" data-act="nominate" ${ui.sel ? '' : 'disabled'}>Nominate</button></div>
-          ${hint(`${(g.limited || []).length ? '“Just served” players were in the last government, so they sit this one out. ' : ''}Pick someone others will trust, or someone you want to test.`)}`;
+          <div class="mini-actions"><button class="btn" data-act="nominate" ${ui.sel ? '' : 'disabled'}>Pick Partner</button></div>
+          ${hint(`${(g.limited || []).length ? '“Just served” players worked the last case, so they sit this one out. ' : ''}Pick someone others will trust, or someone you want to test.`)}`;
       } else {
-        body = `<span class="eyebrow">Nomination</span><h2>${pres} is choosing a Chancellor</h2>
-          ${waiting('Discuss who should be nominated. Speak up!')}
-          ${hint('The President picks a Chancellor, then everyone votes Yes or No on that pair.')}`;
+        body = `<span class="eyebrow">New case</span><h2>${pres} is picking a Partner</h2>
+          ${waiting('Who should it be? Make your case out loud!')}
+          ${hint('The Chief picks a Partner, then the table votes Yes or No on the pair.')}`;
       }
       break;
     }
@@ -530,35 +532,35 @@ function actionHTML(g) {
       const votedCount = g.players.filter((p) => p.voted).length, voters = g.players.filter((p) => g.voters.includes(p.id)), aliveCount = voters.length;
       const prog = `<div class="vote-progress">${voters.map((p) => `<div title="${esc(p.name)}">${avatar(p.name, p.voted ? 'done' : '')}</div>`).join('')}</div>
         <p class="center muted" style="font-size:12px;margin:8px 0 0">${votedCount} of ${aliveCount} have voted</p>`;
-      if (dead) { body = `<span class="eyebrow">Election</span><h2>Voting on ${pres} &amp; ${nom}</h2>${prog}`; break; }
+      if (dead) { body = `<span class="eyebrow">Team vote</span><h2>Voting on ${pres} &amp; ${nom}</h2>${prog}`; break; }
       if (!g.voters.includes(me)) {
-        body = `<span class="eyebrow">Election</span><h2>Voting on ${pres} &amp; ${nom}</h2>
-          <p>You're up for election, so you sit this vote out.</p>${prog}${hint('In this room the President and nominee don\'t vote. More than half of the other players must say Yes.')}`;
+        body = `<span class="eyebrow">Team vote</span><h2>Voting on ${pres} &amp; ${nom}</h2>
+          <p>This vote is about you, so you sit it out.</p>${prog}${hint('In this room the Chief and their pick don\'t vote. More than half of the others must say Yes.')}`;
         break;
       }
       yours = g.myVote === null;
-      body = `<span class="eyebrow">Election</span><h2>President ${pres} &amp; Chancellor ${nom}?</h2>
-        <p>Do you want this government? ${g.opts.showVotes ? 'Everyone will see how you voted once all votes are in.' : 'Secret ballot: only the totals are shown, never who voted what.'}</p>
+      body = `<span class="eyebrow">Team vote</span><h2>Chief ${pres} &amp; Partner ${nom}?</h2>
+        <p>Do you trust these two with the case? ${g.opts.showVotes ? 'Everyone will see how you voted once all votes are in.' : 'Secret ballot: only the totals are shown, never who voted what.'}</p>
         <div class="votes">
           <button class="ballot yes ${g.myVote === true ? 'picked' : g.myVote === false ? 'dim' : ''}" data-act="vote" data-v="1">${I.shield.replace('<svg', '<svg style="color:#2f6b45"')}YES</button>
           <button class="ballot no ${g.myVote === false ? 'picked' : g.myVote === true ? 'dim' : ''}" data-act="vote" data-v="0">${I.x.replace('width="16" height="16"', 'width="46" height="46"')}NO</button>
         </div>${prog}
-        ${hint(g.usLaws >= 3 ? `<b style="color:var(--red-2)">Careful:</b> 3+ Usurper laws are enacted. If ${nom} is secretly the Tyrant, the Usurpers win the moment this vote passes.` : `More than half ${g.opts.govVotes ? '' : 'of the voters '}must vote Yes. If the vote fails, the next player becomes President. Three failed votes in a row enacts the top law automatically.`)}
+        ${hint(g.usLaws >= 3 ? `<b style="color:var(--red-2)">Careful:</b> at least 3 pieces of planted evidence are filed. If ${nom} is the Godfather, a Yes result hands the Mafia the win.` : `More than half ${g.opts.govVotes ? '' : 'of the voters '}must vote Yes. If the vote fails, the badge moves to the next player. After three failed votes in a row, the next piece of evidence is filed by itself.`)}
         ${g.myVote !== null ? '<p class="center muted" style="font-size:12px;margin:10px 0 0">You can change your vote until the last person votes.</p>' : ''}`;
       break;
     }
     case 'pres_discard': {
       if (isPres) {
         yours = true;
-        body = `<span class="eyebrow">Legislative session · secret</span><h2>Discard one law</h2>
-          <p>You drew 3 laws. Tap the one to throw away; the other 2 go to Chancellor ${chanc}.</p>
+        body = `<span class="eyebrow">Evidence room · secret</span><h2>Shred one piece</h2>
+          <p>You pulled 3 pieces of evidence. Tap one to shred. Partner ${chanc} gets the other 2.</p>
           <div class="hand">${(g.hand || []).map((c, i) => lawCard(c, i, `pick ${ui.sel === String(i) ? 'sel discard' : ''}`)).join('')}</div>
-          <div class="mini-actions"><button class="btn red" data-act="discard" ${ui.sel != null ? '' : 'disabled'}>Discard selected law</button></div>
-          ${hint('Nobody sees what you drew. Afterwards you may tell the truth about it, or lie.')}`;
+          <div class="mini-actions"><button class="btn red" data-act="discard" ${ui.sel != null ? '' : 'disabled'}>Shred it</button></div>
+          ${hint('Only you know what you pulled. Tell the table the truth later, or don\'t.')}`;
       } else {
-        body = `<span class="eyebrow">Legislative session</span><h2>President ${pres} is reviewing laws</h2>
-          ${waiting(`${pres} drew 3 laws and is discarding 1 in secret.`)}
-          ${hint('Remember what they claim they drew. The deck started with 6 Loyalist and 11 Usurper laws.')}`;
+        body = `<span class="eyebrow">Evidence room</span><h2>Chief ${pres} is in the evidence room</h2>
+          ${waiting(`${pres} pulled 3 pieces and is secretly shredding 1.`)}
+          ${hint('Remember what they say they pulled. The pile starts with 6 real and 11 planted pieces.')}`;
       }
       break;
     }
@@ -566,28 +568,28 @@ function actionHTML(g) {
       if (isChanc) {
         yours = true;
         const canVeto = g.vetoUnlocked && !g.vetoDenied;
-        body = `<span class="eyebrow">Legislative session · secret</span><h2>Enact one law</h2>
-          <p>President ${pres} passed you these 2 laws. Tap the one to enact; the other is discarded.</p>
+        body = `<span class="eyebrow">Evidence room · secret</span><h2>File one piece</h2>
+          <p>Chief ${pres} handed you these 2. Tap the one to file. The other gets shredded.</p>
           <div class="hand">${(g.hand || []).map((c, i) => lawCard(c, i, `pick ${ui.sel === String(i) ? 'sel' : ''}`)).join('')}</div>
-          <div class="mini-actions"><button class="btn" data-act="enact" ${ui.sel != null ? '' : 'disabled'}>Enact selected law</button>
-          ${canVeto ? '<button class="btn ghost" data-act="veto">Propose veto</button>' : ''}</div>
-          ${g.vetoDenied ? hint('The President refused your veto. You must enact one of these laws.') : canVeto ? hint('Veto is unlocked: if the President also agrees, both laws are thrown away. That counts as a failed election.') : hint('Only you and the President know which laws were in this hand.')}`;
+          <div class="mini-actions"><button class="btn" data-act="enact" ${ui.sel != null ? '' : 'disabled'}>File it</button>
+          ${canVeto ? '<button class="btn ghost" data-act="veto">Toss both</button>' : ''}</div>
+          ${g.vetoDenied ? hint('The Chief said no to tossing them, so you have to file one.') : canVeto ? hint('You can ask to toss both. If the Chief agrees, nothing is filed and it counts as a failed vote.') : hint('Only you and the Chief know what was in this hand.')}`;
       } else {
-        body = `<span class="eyebrow">Legislative session</span><h2>Chancellor ${chanc} is choosing a law</h2>
-          ${waiting(`${chanc} received 2 laws and will enact 1.`)}
-          ${hint('If a Usurper law comes out, ask both of them what they saw. Do their stories match?')}`;
+        body = `<span class="eyebrow">Evidence room</span><h2>Partner ${chanc} is choosing what to file</h2>
+          ${waiting(`${chanc} was handed 2 pieces and will file 1.`)}
+          ${hint('If planted evidence gets filed, question them both. Do their stories line up?')}`;
       }
       break;
     }
     case 'veto': {
       if (isPres) {
         yours = true;
-        body = `<span class="eyebrow">Veto proposed</span><h2>Chancellor ${chanc} wants to veto</h2>
-          <p>The hand is:</p><div class="hand">${(g.hand || []).map((c) => lawCard(c, null)).join('')}</div>
-          <div class="mini-actions"><button class="btn" data-act="vetoYes">Agree to veto</button><button class="btn ghost" data-act="vetoNo">Refuse</button></div>
-          ${hint('If you agree, both laws are discarded and the Election Tracker moves forward. If you refuse, the Chancellor must enact one.')}`;
+        body = `<span class="eyebrow">Toss the evidence?</span><h2>Partner ${chanc} wants to toss both</h2>
+          <p>These are the two pieces:</p><div class="hand">${(g.hand || []).map((c) => lawCard(c, null)).join('')}</div>
+          <div class="mini-actions"><button class="btn" data-act="vetoYes">Toss both</button><button class="btn ghost" data-act="vetoNo">Refuse</button></div>
+          ${hint('If you agree, nothing is filed and it counts as a failed vote. If you refuse, your Partner has to file one.')}`;
       } else {
-        body = `<span class="eyebrow">Veto proposed</span><h2>${chanc} asked to veto</h2>${waiting(`President ${pres} decides whether to accept.`)}`;
+        body = `<span class="eyebrow">Toss the evidence?</span><h2>${chanc} wants to toss both</h2>${waiting(`Chief ${pres} has the final say.`)}`;
       }
       break;
     }
@@ -596,32 +598,32 @@ function actionHTML(g) {
       if (isPres) {
         yours = true;
         if (g.power === 'peek') {
-          body = `<span class="eyebrow">Power · ${P.name}</span><h2>The next 3 laws</h2><p>Only you can see this. They stay in this order on top of the deck.</p>
+          body = `<span class="eyebrow">Power · ${P.name}</span><h2>Next in the pile</h2><p>For your eyes only. The next Chief will pull these 3.</p>
             <div class="peek">${(g.peek || []).map((c) => lawCard(c, null)).join('')}</div>
-            <button class="btn" data-act="powerDone">Done</button>${hint('You can share this with the group, or keep it to yourself, or lie.')}`;
+            <button class="btn" data-act="powerDone">Done</button>${hint('Share it, sit on it, or bend the truth.')}`;
         } else if (g.power === 'investigate' && g.investigation) {
           const party = g.investigation.party;
-          body = `<span class="eyebrow">Power · ${P.name}</span><h2>${esc(nameOf(g.investigation.targetId))} belongs to…</h2>
-            <div class="inv ${party}">${party === 'L' ? I.shield : I.dagger}<b>${party === 'L' ? 'LOYALISTS' : 'USURPERS'}</b></div>
-            <button class="btn" data-act="powerDone">Done</button>${hint('Only you saw this. You may reveal it truthfully, or lie. (The Tyrant shows as Usurper.)')}`;
+          body = `<span class="eyebrow">Power · ${P.name}</span><h2>${esc(nameOf(g.investigation.targetId))} is with…</h2>
+            <div class="inv ${party}">${party === 'L' ? I.shield : I.dagger}<b>${party === 'L' ? 'DETECTIVES' : 'MAFIA'}</b></div>
+            <button class="btn" data-act="powerDone">Done</button>${hint('Only you saw this. What you tell the table is up to you. (The Godfather shows up as Mafia.)')}`;
         } else {
           const targets = g.players.filter((p) => p.alive && p.id !== me && !(g.power === 'investigate' && p.investigated)).map((p) => p.id);
           const dis = {}, lab = {};
           if (g.power === 'investigate') g.players.filter((p) => p.alive && p.id !== me && p.investigated).forEach((p) => { dis[p.id] = true; lab[p.id] = 'already checked'; });
-          const verb = { investigate: 'Investigate', special: 'Make President', execute: 'Execute' }[g.power];
-          body = `<span class="eyebrow">Presidential power</span><h2>${P.name}</h2><p>${P.desc}</p>
+          const verb = { investigate: 'Run the check', special: 'Hand over the badge', execute: 'Arrest' }[g.power];
+          body = `<span class="eyebrow">Chief power</span><h2>${P.name}</h2><p>${P.desc}</p>
             ${choiceGrid(targets, dis, lab)}
             <div class="mini-actions"><button class="btn ${g.power === 'execute' ? 'red' : ''}" data-act="power" ${ui.sel ? '' : 'disabled'}>${verb}</button></div>
-            ${hint(g.power === 'execute' ? 'You must execute someone. Discuss with the group first. If you hit the Tyrant, Loyalists win instantly.' : g.power === 'special' ? 'After that player\'s turn as President, the order goes back to normal (continuing after you).' : 'Each player can be investigated only once per game.')}`;
+            ${hint(g.power === 'execute' ? 'You have to arrest someone, so hear the table out first. Catch the Godfather and the Detectives win.' : g.power === 'special' ? 'After their turn, the badge carries on from the player after you.' : 'Each player can only be checked once per game.')}`;
         }
       } else {
-        body = `<span class="eyebrow">Presidential power</span><h2>${pres} uses ${P.name}</h2>${waiting(P.desc)}
-          ${hint('Powers come from Usurper laws. Even Loyalists get them, so use them wisely.')}`;
+        body = `<span class="eyebrow">Chief power</span><h2>${pres} uses ${P.name}</h2>${waiting(P.desc)}
+          ${hint('Some planted evidence gives the Chief a power, whichever side they\'re on.')}`;
       }
       break;
     }
   }
-  if (dead) body = `<p style="color:var(--red-2);font-weight:600;margin:0 0 10px">You were executed. You can watch, but don't vote, hint or reveal your role.</p>` + body;
+  if (dead) body = `<p style="color:var(--red-2);font-weight:600;margin:0 0 10px">You're behind bars. Watch all you like, but no voting, hints or revealing your role.</p>` + body;
   return { body, yours };
 }
 
@@ -633,10 +635,10 @@ function seatsHTML(g) {
     const isPres = p.id === g.presId, isChanc = p.id === g.chancId, isNom = g.phase === 'vote' && p.id === g.nomineeId;
     const conn = S.members.find((m) => m.id === p.id);
     const chips = [
-      isPres ? '<span class="chip p">President</span>' : isChanc ? '<span class="chip c">Chancellor</span>' : isNom ? '<span class="chip n">Nominee</span>' : '',
+      isPres ? '<span class="chip p">Chief</span>' : isChanc ? '<span class="chip c">Partner</span>' : isNom ? '<span class="chip n">Picked</span>' : '',
       g.limited.includes(p.id) ? '<span class="chip t">Just served</span>' : '',
-      role ? `<span class="chip r${role}">${role === 'T' ? 'Tyrant' : role === 'U' ? 'Usurper' : 'Loyalist'}</span>` : '',
-      !p.alive ? '<span class="chip ex">Executed</span>' : conn && !conn.connected ? '<span class="chip">Offline</span>' : '',
+      role ? `<span class="chip r${role}">${role === 'T' ? 'Godfather' : role === 'U' ? 'Mafia' : 'Detective'}</span>` : '',
+      !p.alive ? '<span class="chip ex">Arrested</span>' : conn && !conn.connected ? '<span class="chip">Offline</span>' : '',
     ].join('');
     const v = showVotes && p.id in lv.votes ? `<span class="vote ${lv.votes[p.id] ? 'y' : 'n'}">${lv.votes[p.id] ? 'Yes' : 'No'}</span>` : g.phase === 'vote' && p.voted ? '<span class="vote d">Voted</span>' : '';
     return `<button class="seat ${isPres ? 'pres' : ''} ${isChanc || isNom ? 'chanc' : ''} ${p.alive ? '' : 'dead'}" data-act="seat" data-v="${p.id}">
@@ -645,11 +647,11 @@ function seatsHTML(g) {
 }
 function seatInfo(id) {
   const g = S.game, p = g && g.players.find((x) => x.id === id); if (!p) return;
-  if (!p.alive) toast(`${p.name} was executed and can't vote or hold office.`);
-  else if (g.limited.includes(id)) toast(`${p.name} was just in government, so they can't be Chancellor this round. They can still vote.`);
-  else if (id === g.presId) toast(`${p.name} is President and picks the Chancellor.`);
-  else if (id === g.chancId) toast(`${p.name} is Chancellor and enacts one of two laws.`);
-  else if (g.phase === 'vote' && id === g.nomineeId) toast(`${p.name} is nominated for Chancellor. Vote Yes or No.`);
+  if (!p.alive) toast(`${p.name} is behind bars and out of the game.`);
+  else if (g.limited.includes(id)) toast(`${p.name} just worked a case, so they can't be Partner this round. They can still vote.`);
+  else if (id === g.presId) toast(`${p.name} is Chief and picks the Partner.`);
+  else if (id === g.chancId) toast(`${p.name} is Partner and files one of two pieces of evidence.`);
+  else if (g.phase === 'vote' && id === g.nomineeId) toast(`${p.name} was picked as Partner. Vote Yes or No.`);
 }
 
 function gameHTML() {
@@ -669,7 +671,7 @@ function gameHTML() {
     main = `<div class="victory ${w}">
       <div style="color:${w === 'L' ? 'var(--blue-2)' : w === 'U' ? 'var(--red-2)' : 'var(--gold)'}">${(w === 'L' ? I.shield : w === 'U' ? I.crown : I.laurel).replace('<svg', '<svg class="crest-ic"')}</div>
       <div class="eyebrow">Game over</div>
-      <h1>${w === 'L' ? 'LOYALISTS WIN' : w === 'U' ? 'USURPERS WIN' : 'GAME ENDED'}</h1>
+      <h1>${w === 'L' ? 'CASE CLOSED' : w === 'U' ? 'THE MAFIA WINS' : 'GAME ENDED'}</h1>
       <p class="muted" style="margin:0">${esc(g.winReason || '')}</p>
       ${myRole ? `<p style="margin:12px 0 0;font-weight:600">${g.winner && ((g.winner === 'L') === (myRole === 'L')) ? 'Your team won!' : g.winner ? 'Your team lost.' : ''}</p>` : ''}
     </div>
@@ -686,7 +688,7 @@ function gameHTML() {
     <div class="${sectionClass('boards', boardsKey)}">${boardsHTML(g)}</div>
     ${main}
     ${act ? `<div class="action ${act.yours ? 'yours' : ''} ${sectionClass('action', actKey)}">${act.body}</div>` : ''}
-    <div class="section-h"><h3>Players</h3><span class="muted" style="font-size:12px">${g.players.filter((p) => p.alive).length} alive</span></div>
+    <div class="section-h"><h3>Players</h3><span class="muted" style="font-size:12px">${g.players.filter((p) => p.alive).length} in play</span></div>
     <div class="${sectionClass('seats', seatsKey)}">${seatsHTML(g)}</div>
     <div class="section-h"><h3>History</h3></div>
     <ul class="log ${sectionClass('log', stamp(g))}">${g.log.slice().reverse().map((l) => `<li>${esc(l.text)}</li>`).join('')}</ul>
@@ -701,38 +703,39 @@ function rulesHTML() {
   const rows = Object.keys(ROLE_TABLE).map((n) => { const [l, u] = ROLE_TABLE[n]; return `<tr><td>${n}</td><td style="color:var(--blue-2)">${l}</td><td style="color:var(--red-2)">${u}</td><td style="color:#ffb36b">1</td></tr>`; }).join('');
   return `
   <div class="eyebrow">How to play</div><h2 class="brand" style="font-size:22px;margin:6px 0 4px">Iron Ballot</h2>
-  <p>Players are secretly split into two teams. <b style="color:var(--blue-2)">Loyalists</b> are the majority but don't know who anyone is. <b style="color:var(--red-2)">Usurpers</b> know each other and secretly support a hidden leader, <b style="color:#ffb36b">the Tyrant</b>.</p>
-  ${S ? `<p><b>This room:</b> ${optsText(S.game ? S.game.opts : S.opts)}</p>` : ''}
+  <p>Everyone gets a secret role. The <b style="color:var(--blue-2)">Detectives</b> outnumber the rest but don't know who is who. The <b style="color:var(--red-2)">Mafia</b> know each other, and protect a hidden boss, <b style="color:#ffb36b">the Godfather</b>.</p>
+  ${S ? `<p><b>This room:</b> ${esc(optsText(S.game ? S.game.opts : S.opts))}</p>` : ''}
   <h4>How to win</h4>
   <ul>
-    <li><b style="color:var(--blue-2)">Loyalists</b> win by enacting <b>5 Loyalist laws</b> or by <b>executing the Tyrant</b>.</li>
-    <li><b style="color:var(--red-2)">Usurpers</b> win by enacting <b>6 Usurper laws</b> or by getting the <b>Tyrant elected Chancellor</b> after 3 Usurper laws are enacted.</li>
+    <li><b style="color:var(--blue-2)">Detectives:</b> file <b>5 pieces of real evidence</b>, or <b>arrest the Godfather</b>.</li>
+    <li><b style="color:var(--red-2)">Mafia:</b> file <b>6 pieces of planted evidence</b>, or get the <b>Godfather voted in as Partner</b> once 3 are filed.</li>
   </ul>
   <h4>Each round</h4>
   <ul>
-    <li><b>1. Nominate.</b> The President nominates a Chancellor. Whoever was just in government can't be nominated: with more than 7 players alive that's the last elected President and Chancellor, otherwise only the last Chancellor.</li>
-    <li><b>2. Vote.</b> Everyone alive votes Yes or No (the host can have the President and nominee sit out, or keep votes secret). More than half Yes = elected. Otherwise the presidency moves to the next player and the <b>Election Tracker</b> goes up. After 3 failed elections in a row, the top law is enacted automatically (no power, term limits reset).</li>
-    <li><b>3. Legislate.</b> The President secretly draws 3 laws and discards 1. The Chancellor gets the other 2 and enacts 1. Nobody else sees the cards, so anyone can lie about them.</li>
-    <li><b>4. Power.</b> Some Usurper laws give the President a one-time power (shown on the red board). Then the presidency moves to the next player.</li>
+    <li><b>1. Pick.</b> The Chief picks a Partner. Players who “just served” can't be picked: with more than 7 players still in, that's the last Chief and Partner to be voted in. With 7 or fewer, it's only the last Partner.</li>
+    <li><b>2. Vote.</b> The table votes Yes or No on the pair, and more than half must say Yes. The host can choose whether the pair vote too, and whether votes are secret. If the vote fails, the badge moves on. After 3 fails in a row, the next piece of evidence is filed by itself, with no power, and nobody counts as “just served”.</li>
+    <li><b>3. File.</b> The Chief pulls 3 pieces of evidence and shreds 1. The Partner gets the other 2 and files 1. Nobody else sees them, so either could be lying.</li>
+    <li><b>4. Power.</b> Some planted evidence gives the Chief a power, marked on the red board. Then the badge moves to the next player.</li>
   </ul>
-  <h4>Presidential powers</h4>
+  <h4>Chief powers</h4>
   <ul>${Object.values(POWER).map((p) => `<li><b>${p.name}:</b> ${p.desc}</li>`).join('')}
-    <li><b>Veto:</b> after 5 Usurper laws, the Chancellor can propose throwing away both laws. If the President agrees, it counts as a failed election.</li></ul>
-  <h4>The deck</h4>
-  <p style="margin:0">17 laws: 6 Loyalist and 11 Usurper. So even honest players sometimes draw only Usurper laws. When fewer than 3 laws are left, the discard pile is shuffled back in.</p>
-  <h4>Secrets</h4>
+    <li><b>Toss both:</b> once 5 pieces of planted evidence are filed, the Partner can ask to toss both pieces. If the Chief agrees, it counts as a failed vote.</li></ul>
+  <h4>The evidence pile</h4>
+  <p style="margin:0">There are 17 pieces: 6 real and 11 planted. An honest Chief can easily pull 3 planted ones, so bad luck isn't proof. When fewer than 3 are left, the shredded pieces are mixed back in.</p>
+  <h4>Who knows what</h4>
   <ul>
-    <li>Usurpers always know who the other Usurpers and the Tyrant are.</li>
-    <li>With 4–6 players the Tyrant also knows the Usurpers. With 7 or more, the Tyrant plays blind.</li>
-    <li>Executed players can't vote, run for office or reveal anything.</li>
-    <li>Talk, accuse, bluff! Just never show your phone's secret screens to anyone.</li>
+    <li>The Mafia know each other and the Godfather.</li>
+    <li>With 4–6 players the Godfather knows the Mafia too. With 7 or more, they have to work it out.</li>
+    <li>Arrested players are out and can't talk about the game.</li>
+    <li>Accuse, bluff and argue all you want. Just never show anyone your screen.</li>
   </ul>
   <h4>Teams by player count</h4>
-  <table><tr><th>Players</th><th>Loyalists</th><th>Usurpers</th><th>Tyrant</th></tr>${rows}</table>
+  <table><tr><th>Players</th><th>Detectives</th><th>Mafia</th><th>Godfather</th></tr>${rows}</table>
   <h4>Powers by player count</h4>
-  <ul><li><b>4–6:</b> 3rd law: Peek · 4th &amp; 5th: Execution</li>
-    <li><b>7–8:</b> 2nd: Investigate · 3rd: Special Election · 4th &amp; 5th: Execution</li>
-    <li><b>9–16:</b> 1st &amp; 2nd: Investigate · 3rd: Special Election · 4th &amp; 5th: Execution</li></ul>`;
+  <p style="margin:0">Counted by pieces of planted evidence filed.</p>
+  <ul><li><b>4–6:</b> 3rd Sneak Peek · 4th &amp; 5th Arrest</li>
+    <li><b>7–8:</b> 2nd Background Check · 3rd Pass the Badge · 4th &amp; 5th Arrest</li>
+    <li><b>9–16:</b> 1st &amp; 2nd Background Check · 3rd Pass the Badge · 4th &amp; 5th Arrest</li></ul>`;
 }
 
 /* ---------------- input ---------------- */

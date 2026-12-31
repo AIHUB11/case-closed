@@ -295,7 +295,7 @@
       switch (msg.t) {
         case 'chat': {
           const text = clean(msg.text, 240); if (!text) return false;
-          if (muted) deny('Executed players cannot talk');
+          if (muted) deny('No talking from behind bars');
           const now = Date.now(); mem.bucket = Math.min(5, mem.bucket + (now - mem.at) / 1200); mem.at = now;
           if (mem.bucket < 1) deny('Slow down a little');
           mem.bucket--;
@@ -304,7 +304,7 @@
         }
         case 'react': {
           if (!EMOJIS.includes(msg.emoji)) return false;
-          if (muted) deny('Executed players cannot react');
+          if (muted) deny('No reacting from behind bars');
           if (Date.now() - mem.react < 400) return false;
           mem.react = Date.now();
           const ev = { k: 'react', id: me.id, name: me.name, emoji: msg.emoji };
