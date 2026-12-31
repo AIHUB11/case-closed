@@ -1,5 +1,5 @@
 'use strict';
-/* Iron Ballot client */
+/* Case Closed client */
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const vibrate = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
@@ -373,7 +373,7 @@ function optionsHTML(o, editable) {
     <span><b>${esc(x.title)}</b><small>${o[x.key] ? x.on : x.off}</small></span>${editable ? '<i class="switch"></i>' : `<span class="chip">${o[x.key] ? 'On' : 'Off'}</span>`}</button>`).join('')}</div>`;
 }
 function setupHTML() {
-  return `<div class="topbar"><div class="brand">IRON BALLOT</div><button class="role-btn" data-act="rules">${I.help} Rules</button></div>
+  return `<div class="topbar"><div class="brand">CASE CLOSED</div><button class="role-btn" data-act="rules">${I.help} Rules</button></div>
     <div class="card"><div class="eyebrow">New game</div><h2 style="font-size:20px;margin:4px 0 2px">Room options</h2>
       <p class="muted" style="margin:0 0 12px;font-size:13px">You can still change these in the lobby until the game starts.</p>
       ${optionsHTML(newOpts, true)}
@@ -386,7 +386,7 @@ function homeHTML() {
     <div class="hero">
       <div class="crest" style="color:var(--gold)">${I.crest}</div>
       <div class="eyebrow">A game of clues &amp; double-crosses</div>
-      <h1 class="brand" style="margin-top:8px">IRON BALLOT</h1>
+      <h1 class="brand" style="margin-top:8px">CASE CLOSED</h1>
       <p>The Detectives are building a case. The Mafia is planting evidence to protect their hidden Godfather. Who do you trust?</p>
     </div>
     <div class="card">
@@ -428,7 +428,7 @@ function lobbyHTML() {
   const link = `${location.origin}${location.pathname}?room=${S.code}`;
   return `
   <div class="topbar">
-    <div class="brand">IRON BALLOT</div>
+    <div class="brand">CASE CLOSED</div>
     <button class="role-btn" data-act="rules">${I.help} Rules</button>
   </div>
   <div class="card center">
@@ -658,7 +658,7 @@ function gameHTML() {
   const g = S.game;
   const isHost = S.hostId === S.you;
   const myRole = g.roles[S.you];
-  let top = `<div class="topbar"><div class="brand">IRON BALLOT</div>
+  let top = `<div class="topbar"><div class="brand">CASE CLOSED</div>
     <div style="display:flex;gap:8px;align-items:center">
       <span class="code-chip">${S.code}</span>
       ${myRole && g.phase !== 'over' ? `<button class="role-btn" data-act="role">${I.card} Role</button>` : ''}
@@ -671,7 +671,7 @@ function gameHTML() {
     main = `<div class="victory ${w}">
       <div style="color:${w === 'L' ? 'var(--blue-2)' : w === 'U' ? 'var(--red-2)' : 'var(--gold)'}">${(w === 'L' ? I.shield : w === 'U' ? I.crown : I.laurel).replace('<svg', '<svg class="crest-ic"')}</div>
       <div class="eyebrow">Game over</div>
-      <h1>${w === 'L' ? 'CASE CLOSED' : w === 'U' ? 'THE MAFIA WINS' : 'GAME ENDED'}</h1>
+      <h1>${w === 'L' ? 'DETECTIVES WIN' : w === 'U' ? 'THE MAFIA WINS' : 'GAME ENDED'}</h1>
       <p class="muted" style="margin:0">${esc(g.winReason || '')}</p>
       ${myRole ? `<p style="margin:12px 0 0;font-weight:600">${g.winner && ((g.winner === 'L') === (myRole === 'L')) ? 'Your team won!' : g.winner ? 'Your team lost.' : ''}</p>` : ''}
     </div>
@@ -702,7 +702,7 @@ function gameHTML() {
 function rulesHTML() {
   const rows = Object.keys(ROLE_TABLE).map((n) => { const [l, u] = ROLE_TABLE[n]; return `<tr><td>${n}</td><td style="color:var(--blue-2)">${l}</td><td style="color:var(--red-2)">${u}</td><td style="color:#ffb36b">1</td></tr>`; }).join('');
   return `
-  <div class="eyebrow">How to play</div><h2 class="brand" style="font-size:22px;margin:6px 0 4px">Iron Ballot</h2>
+  <div class="eyebrow">How to play</div><h2 class="brand" style="font-size:22px;margin:6px 0 4px">Case Closed</h2>
   <p>Everyone gets a secret role. The <b style="color:var(--blue-2)">Detectives</b> outnumber the rest but don't know who is who. The <b style="color:var(--red-2)">Mafia</b> know each other, and protect a hidden boss, <b style="color:#ffb36b">the Godfather</b>.</p>
   ${S ? `<p><b>This room:</b> ${esc(optsText(S.game ? S.game.opts : S.opts))}</p>` : ''}
   <h4>How to win</h4>
@@ -762,8 +762,8 @@ document.addEventListener('click', (e) => {
     }
     case 'share': {
       const link = el.dataset.link;
-      const text = `Join my Iron Ballot game! Code: ${S.code}`;
-      if (navigator.share) navigator.share({ title: 'Iron Ballot', text, url: link }).catch(() => {});
+      const text = `Join my Case Closed game! Code: ${S.code}`;
+      if (navigator.share) navigator.share({ title: 'Case Closed', text, url: link }).catch(() => {});
       else navigator.clipboard?.writeText(`${text} ${link}`).then(() => toast('Invite link copied'), () => toast(link));
       break;
     }

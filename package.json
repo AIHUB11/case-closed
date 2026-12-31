@@ -2,7 +2,7 @@
   "name": "iron-ballot",
   "version": "2.0.0",
   "private": true,
-  "description": "Iron Ballot - an online hidden-role social deduction game for 4-16 players",
+  "description": "Case Closed - an online hidden-role social deduction game for 4-16 players",
   "scripts": { "test": "node test/simulate.js && node test/net.test.js" },
   "devDependencies": { "aedes": "^0.51.3", "mqtt": "5.10.4", "ws": "^8.18.0" }
 }

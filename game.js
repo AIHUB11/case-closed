@@ -1,4 +1,4 @@
-// Iron Ballot - pure game logic (no networking).
+// Case Closed - pure game logic (no networking).
 // Teams: Detectives (L) vs Mafia (U). The Mafia's hidden boss is the Godfather (T).
 // In code: president = Chief, chancellor = Partner, law L/U = real/planted evidence, execute = arrest.
 (function (root, factory) {

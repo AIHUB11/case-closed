@@ -1,4 +1,4 @@
-/* Iron Ballot networking: no game server. Phones sync through free public MQTT relays.
+/* Case Closed networking: no game server. Phones sync through free public MQTT relays.
  * One phone at a time is the "leader": it applies actions and publishes an encrypted snapshot of the room.
  * Every phone keeps the latest snapshot, so if the leader disappears another phone takes over. */
 (function (root, factory) {
